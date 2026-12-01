@@ -1,0 +1,94 @@
+{
+  "shirudo-bpf-loads-refused": {
+    "hash": "917744b957be84eb",
+    "version": 2
+  },
+  "shirudo-cred-anomaly": {
+    "hash": "8fe31d651fb4a96e",
+    "version": 2
+  },
+  "shirudo-cve-advisory-stale": {
+    "hash": "737f17ade92c8f73",
+    "version": 1
+  },
+  "shirudo-cve-exposure-stale": {
+    "hash": "4f6ac4d7558a361d",
+    "version": 1
+  },
+  "shirudo-cve-inventory-mismatch": {
+    "hash": "391b0fb917d46b6e",
+    "version": 2
+  },
+  "shirudo-cve-kev-exposed": {
+    "hash": "994725df1273e175",
+    "version": 1
+  },
+  "shirudo-cve-shield-failing": {
+    "hash": "5bb0de9081569161",
+    "version": 1
+  },
+  "shirudo-cve-validation-unexpected": {
+    "hash": "cdbfff5dd117b5fc",
+    "version": 2
+  },
+  "shirudo-guard-refusals-rose": {
+    "hash": "25a298df52d01e04",
+    "version": 2
+  },
+  "shirudo-imds-access": {
+    "hash": "813137a7a63e4a92",
+    "version": 2
+  },
+  "shirudo-integrity-refusals-rose": {
+    "hash": "a89c94f9ca6692c1",
+    "version": 3
+  },
+  "shirudo-keepalive-silent": {
+    "hash": "3b7d7cf4634c99d3",
+    "version": 2
+  },
+  "shirudo-kernel-load": {
+    "hash": "09f1800919db6f29",
+    "version": 3
+  },
+  "shirudo-proc-exec-from-tmp": {
+    "hash": "7be680b31e1c9cd6",
+    "version": 2
+  },
+  "shirudo-proc-imds-cmdline": {
+    "hash": "80dd80718e277721",
+    "version": 2
+  },
+  "shirudo-proc-reverse-shell": {
+    "hash": "064f5f4102de0b64",
+    "version": 2
+  },
+  "shirudo-ptrace-attach": {
+    "hash": "66c12d7371c53482",
+    "version": 2
+  },
+  "shirudo-raw-socket": {
+    "hash": "f0cb8ff8e131b3db",
+    "version": 2
+  },
+  "shirudo-sandbox-denied": {
+    "hash": "72ac2c877e3bb066",
+    "version": 1
+  },
+  "shirudo-sensitive-file-write": {
+    "hash": "a48c020725e1cdfd",
+    "version": 2
+  },
+  "shirudo-table-overflow": {
+    "hash": "a13a2184f1ff9003",
+    "version": 2
+  },
+  "shirudo-verdict-degraded": {
+    "hash": "208fee437a77d0ea",
+    "version": 2
+  },
+  "shirudo-verdict-tampered": {
+    "hash": "0380e4dab112bb48",
+    "version": 1
+  }
+}

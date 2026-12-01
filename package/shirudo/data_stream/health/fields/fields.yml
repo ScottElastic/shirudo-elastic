@@ -1,0 +1,308 @@
+- name: shirudo.export_time
+  type: date
+  description: Wall-clock time the target built the keepalive.
+- name: shirudo.quote
+  type: keyword
+  description: TPM quote of the exact keepalive body (attest=..;sig=..;ak=..).
+  index: false
+  doc_values: false
+- name: shirudo.schema
+  type: keyword
+  description: Keepalive schema, e.g. shirudo.keepalive/1.
+- name: shirudo.version_id
+  type: keyword
+  description: SHIRUDO_VERSION_ID of the running binary.
+- name: shirudo.config_root
+  type: keyword
+  description: dm-verity root of the active signed config.
+- name: shirudo.image.id
+  type: keyword
+  description: IMAGE_ID of os-release.
+- name: shirudo.image.version
+  type: keyword
+  description: IMAGE_VERSION of os-release.
+- name: shirudo.image.root
+  type: keyword
+  description: dm-verity root hash of the runtime image.
+- name: shirudo.health.verdict
+  type: keyword
+  description: ok, degraded, init-pending, reboot-pending, lsm-off or tampered.
+- name: shirudo.health.cond_raw
+  type: long
+  description: The seven two-bit conditions as sent.
+- name: shirudo.health.flags_raw
+  type: long
+  description: The flags bit field as sent.
+- name: shirudo.health.condition.lsm_attached
+  type: keyword
+  description: 'State of LsmAttached: ok, warn, alert or not_evaluated.'
+- name: shirudo.health.condition.keyring_sealed
+  type: keyword
+  description: 'State of KeyringSealed: ok, warn, alert or not_evaluated.'
+- name: shirudo.health.condition.chain_intact
+  type: keyword
+  description: 'State of ChainIntact: ok, warn, alert or not_evaluated.'
+- name: shirudo.health.condition.upatches_measured
+  type: keyword
+  description: 'State of UpatchesMeasured: ok, warn, alert or not_evaluated.'
+- name: shirudo.health.condition.tpm_measured
+  type: keyword
+  description: 'State of TpmMeasured: ok, warn, alert or not_evaluated.'
+- name: shirudo.health.condition.config_active
+  type: keyword
+  description: 'State of ConfigActive: ok, warn, alert or not_evaluated.'
+- name: shirudo.health.condition.xdp_covered
+  type: keyword
+  description: 'State of XdpCovered: ok, warn, alert or not_evaluated.'
+- name: shirudo.health.flag.register_rebound
+  type: boolean
+  description: Keepalive flag register_rebound.
+- name: shirudo.health.flag.bound_late
+  type: boolean
+  description: Keepalive flag bound_late.
+- name: shirudo.health.flag.tree_log_mismatch
+  type: boolean
+  description: Keepalive flag tree_log_mismatch.
+- name: shirudo.health.flag.tamper_unavailable
+  type: boolean
+  description: Keepalive flag tamper_unavailable.
+- name: shirudo.health.flag.tree_op_pending
+  type: boolean
+  description: Keepalive flag tree_op_pending.
+- name: shirudo.health.flag.snapshot_unsettled
+  type: boolean
+  description: Keepalive flag snapshot_unsettled.
+- name: shirudo.health.flag.integrity_unavailable
+  type: boolean
+  description: Keepalive flag integrity_unavailable.
+- name: shirudo.tamper.load_not_loader
+  type: long
+  description: Refusals counted by the LoadNotLoader guard this boot (cumulative).
+- name: shirudo.tamper.load_unsigned
+  type: long
+  description: Refusals counted by the LoadUnsigned guard this boot (cumulative).
+- name: shirudo.tamper.load_unverified
+  type: long
+  description: Refusals counted by the LoadUnverified guard this boot (cumulative).
+- name: shirudo.tamper.load_keyring_kind
+  type: long
+  description: Refusals counted by the LoadKeyringKind guard this boot (cumulative).
+- name: shirudo.tamper.load_keyring
+  type: long
+  description: Refusals counted by the LoadKeyring guard this boot (cumulative).
+- name: shirudo.tamper.map_create
+  type: long
+  description: Refusals counted by the MapCreate guard this boot (cumulative).
+- name: shirudo.tamper.map_write
+  type: long
+  description: Refusals counted by the MapWrite guard this boot (cumulative).
+- name: shirudo.tamper.map_fd_write
+  type: long
+  description: Refusals counted by the MapFdWrite guard this boot (cumulative).
+- name: shirudo.tamper.prog_run
+  type: long
+  description: Refusals counted by the ProgRun guard this boot (cumulative).
+- name: shirudo.tamper.prog_attach
+  type: long
+  description: Refusals counted by the ProgAttach guard this boot (cumulative).
+- name: shirudo.tamper.obj_pin
+  type: long
+  description: Refusals counted by the ObjPin guard this boot (cumulative).
+- name: shirudo.tamper.bpf_command
+  type: long
+  description: Refusals counted by the BpfCommand guard this boot (cumulative).
+- name: shirudo.tamper.exe_identity
+  type: long
+  description: Refusals counted by the ExeIdentity guard this boot (cumulative).
+- name: shirudo.tamper.keyring_write
+  type: long
+  description: Refusals counted by the KeyringWrite guard this boot (cumulative).
+- name: shirudo.tamper.pin_unlink
+  type: long
+  description: Refusals counted by the PinUnlink guard this boot (cumulative).
+- name: shirudo.tamper.pin_rename
+  type: long
+  description: Refusals counted by the PinRename guard this boot (cumulative).
+- name: shirudo.tamper.pin_xattr
+  type: long
+  description: Refusals counted by the PinXattr guard this boot (cumulative).
+- name: shirudo.tamper.bpffs_umount
+  type: long
+  description: Refusals counted by the BpffsUmount guard this boot (cumulative).
+- name: shirudo.tamper.bpffs_umount_above
+  type: long
+  description: Refusals counted by the BpffsUmountAbove guard this boot (cumulative).
+- name: shirudo.tamper.bpffs_mount
+  type: long
+  description: Refusals counted by the BpffsMount guard this boot (cumulative).
+- name: shirudo.tamper.seal_write
+  type: long
+  description: Refusals counted by the SealWrite guard this boot (cumulative).
+- name: shirudo.tamper.seal_unlink
+  type: long
+  description: Refusals counted by the SealUnlink guard this boot (cumulative).
+- name: shirudo.tamper.seal_rename
+  type: long
+  description: Refusals counted by the SealRename guard this boot (cumulative).
+- name: shirudo.tamper.seal_setattr
+  type: long
+  description: Refusals counted by the SealSetattr guard this boot (cumulative).
+- name: shirudo.tamper.seal_xattr
+  type: long
+  description: Refusals counted by the SealXattr guard this boot (cumulative).
+- name: shirudo.tamper.seal_label
+  type: long
+  description: Refusals counted by the SealLabel guard this boot (cumulative).
+- name: shirudo.tamper.seal_ptrace
+  type: long
+  description: Refusals counted by the SealPtrace guard this boot (cumulative).
+- name: shirudo.tamper.seal_perf
+  type: long
+  description: Refusals counted by the SealPerf guard this boot (cumulative).
+- name: shirudo.tamper.exec_traced
+  type: long
+  description: Refusals counted by the ExecTraced guard this boot (cumulative).
+- name: shirudo.tamper.seal_entry
+  type: long
+  description: Refusals counted by the SealEntry guard this boot (cumulative).
+- name: shirudo.tamper.perf_attach
+  type: long
+  description: Refusals counted by the PerfAttach guard this boot (cumulative).
+- name: shirudo.tamper.pin_entry
+  type: long
+  description: Refusals counted by the PinEntry guard this boot (cumulative).
+- name: shirudo.tamper.seal_copy_up
+  type: long
+  description: Refusals counted by the SealCopyUp guard this boot (cumulative).
+- name: shirudo.tamper.kexec
+  type: long
+  description: Refusals counted by the Kexec guard this boot (cumulative).
+- name: shirudo.tamper.tpm_extend
+  type: long
+  description: Refusals counted by the TpmExtend guard this boot (cumulative).
+- name: shirudo.tamper.tpm_write
+  type: long
+  description: Refusals counted by the TpmWrite guard this boot (cumulative).
+- name: shirudo.tamper.obj_get
+  type: long
+  description: Refusals counted by the ObjGet guard this boot (cumulative).
+- name: shirudo.tamper.seal_signal
+  type: long
+  description: Refusals counted by the SealSignal guard this boot (cumulative).
+- name: shirudo.tamper.seal_core_dump
+  type: long
+  description: Refusals counted by the SealCoreDump guard this boot (cumulative).
+- name: shirudo.tamper.seal_uprobe
+  type: long
+  description: Refusals counted by the SealUprobe guard this boot (cumulative).
+- name: shirudo.tamper.xattr_handle
+  type: long
+  description: Refusals counted by the XattrHandle guard this boot (cumulative).
+- name: shirudo.tamper.exec_shared
+  type: long
+  description: Refusals counted by the ExecShared guard this boot (cumulative).
+- name: shirudo.tamper.seal_rlimit
+  type: long
+  description: Refusals counted by the SealRlimit guard this boot (cumulative).
+- name: shirudo.tamper.total
+  type: long
+  description: Sum of every tamper counter (cumulative this boot).
+- name: shirudo.integrity.module_signature
+  type: long
+  description: Refused changes counted by ModuleSignature this boot (cumulative).
+- name: shirudo.integrity.dev_mem
+  type: long
+  description: Refused changes counted by DevMem this boot (cumulative).
+- name: shirudo.integrity.efi_test
+  type: long
+  description: Refused changes counted by EfiTest this boot (cumulative).
+- name: shirudo.integrity.kexec_signature
+  type: long
+  description: Refused changes counted by KexecSignature this boot (cumulative).
+- name: shirudo.integrity.pci_access
+  type: long
+  description: Refused changes counted by PciAccess this boot (cumulative).
+- name: shirudo.integrity.io_port
+  type: long
+  description: Refused changes counted by IoPort this boot (cumulative).
+- name: shirudo.integrity.msr
+  type: long
+  description: Refused changes counted by Msr this boot (cumulative).
+- name: shirudo.integrity.acpi_tables
+  type: long
+  description: Refused changes counted by AcpiTables this boot (cumulative).
+- name: shirudo.integrity.device_tree
+  type: long
+  description: Refused changes counted by DeviceTree this boot (cumulative).
+- name: shirudo.integrity.pcmcia_cis
+  type: long
+  description: Refused changes counted by PcmciaCis this boot (cumulative).
+- name: shirudo.integrity.tiocsserial
+  type: long
+  description: Refused changes counted by Tiocsserial this boot (cumulative).
+- name: shirudo.integrity.module_parameters
+  type: long
+  description: Refused changes counted by ModuleParameters this boot (cumulative).
+- name: shirudo.integrity.mmiotrace
+  type: long
+  description: Refused changes counted by Mmiotrace this boot (cumulative).
+- name: shirudo.integrity.debugfs
+  type: long
+  description: Refused changes counted by Debugfs this boot (cumulative).
+- name: shirudo.integrity.xmon_write
+  type: long
+  description: Refused changes counted by XmonWrite this boot (cumulative).
+- name: shirudo.integrity.bpf_write_user
+  type: long
+  description: Refused changes counted by BpfWriteUser this boot (cumulative).
+- name: shirudo.integrity.dbg_write_kernel
+  type: long
+  description: Refused changes counted by DbgWriteKernel this boot (cumulative).
+- name: shirudo.integrity.rtas_error_injection
+  type: long
+  description: Refused changes counted by RtasErrorInjection this boot (cumulative).
+- name: shirudo.integrity.xen_user_actions
+  type: long
+  description: Refused changes counted by XenUserActions this boot (cumulative).
+- name: shirudo.integrity.kcore
+  type: long
+  description: Refused changes counted by Kcore this boot (cumulative).
+- name: shirudo.integrity.hibernate_location
+  type: long
+  description: Refused changes counted by HibernateLocation this boot (cumulative).
+- name: shirudo.integrity.other
+  type: long
+  description: Refused changes counted by Other this boot (cumulative).
+- name: shirudo.integrity.total
+  type: long
+  description: Sum of every integrity counter (cumulative this boot).
+- name: shirudo.tree.id
+  type: keyword
+  description: 'Upatch tree: id.'
+- name: shirudo.tree.generation
+  type: long
+  description: 'Upatch tree: generation.'
+- name: shirudo.tree.base_seq
+  type: long
+  description: 'Upatch tree: base_seq.'
+- name: shirudo.tree.last_seq
+  type: long
+  description: 'Upatch tree: last_seq.'
+- name: shirudo.tree.base_root
+  type: keyword
+  description: 'Upatch tree: base_root.'
+- name: shirudo.tree.projection_root
+  type: keyword
+  description: 'Upatch tree: projection_root.'
+- name: shirudo.tree.mask
+  type: keyword
+  description: 'Upatch tree: mask.'
+- name: shirudo.upatches.set_sha256
+  type: keyword
+  description: Digest of the loaded upatch set.
+- name: shirudo.upatches.count
+  type: long
+  description: Upatches loaded.
+- name: shirudo.upatches.not_ok
+  type: long
+  description: Loaded upatches the tree holds a status file for.

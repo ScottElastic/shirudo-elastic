@@ -1,0 +1,20 @@
+name: Bug report
+description: Something in the package, rules, dashboards, collector config or scripts does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations: {required: true}
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Elastic Stack, package (`shirudo` x.y.z), otelcol-contrib, Shirudo (`shirudo version` on the target, if you use one)
+    validations: {required: true}
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Include the output of `python3 scripts/preflight.py` (it prints no credentials). Remove hostnames and URLs you do not want public.

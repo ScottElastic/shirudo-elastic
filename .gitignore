@@ -1,0 +1,24 @@
+# credentials and per-machine state: never commit
+*.local.json
+creds*.json
+!creds.local.json.example
+env.sh
+.env
+scripts/deployed.json
+__pycache__/
+*.pyc
+.DS_Store
+
+# generated or fetched, not source
+build/
+dist/
+logs/
+tools/
+pki/
+shirudo-src/
+docs/*.html
+scripts/data/advisories.json
+
+# private working notes
+.private/
+CLAUDE.md

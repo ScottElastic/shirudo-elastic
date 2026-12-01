@@ -1,0 +1,85 @@
+{
+  "id": "shirudo-ptrace-attach_2",
+  "type": "security-rule",
+  "attributes": {
+    "author": [
+      "Shirudo Elastic integration"
+    ],
+    "description": "A process attached to another with ptrace: debuggers do this, so do credential dumpers and code injectors.",
+    "false_positives": [
+      "Debuggers and tracers (gdb, strace) used by an operator."
+    ],
+    "from": "now-7m",
+    "interval": "1m",
+    "language": "kuery",
+    "license": "Apache-2.0",
+    "name": "Shirudo \u00b7 Process attached to another with ptrace",
+    "note": "## Triage\n- `process.name` is the tracer. Check what it attached to: processes that hold credentials (sshd, a shell with agent forwarding, a browser) matter most.\n- A debugger run by an operator at the same time is the common explanation: compare with the session in Session View.\n- A tracer that is not a debugger (curl, python, a binary from /tmp) deserves a closer look.",
+    "query": "shirudo.privilege.kind : \"ptrace_attach\"",
+    "references": [
+      "https://docs.shirudo.dev/security/tamper-counters.html"
+    ],
+    "risk_score": 47,
+    "severity": "medium",
+    "tags": [
+      "Shirudo",
+      "Data Source: Shirudo",
+      "Domain: Endpoint",
+      "OS: Linux",
+      "Use Case: Threat Detection"
+    ],
+    "threat": [
+      {
+        "framework": "MITRE ATT&CK",
+        "tactic": {
+          "id": "TA0005",
+          "name": "Defense Evasion",
+          "reference": "https://attack.mitre.org/tactics/TA0005/"
+        },
+        "technique": [
+          {
+            "id": "T1055",
+            "name": "Process Injection",
+            "reference": "https://attack.mitre.org/techniques/T1055/",
+            "subtechnique": [
+              {
+                "id": "T1055.008",
+                "name": "Ptrace System Calls",
+                "reference": "https://attack.mitre.org/techniques/T1055/008/"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "type": "query",
+    "index": [
+      "logs-shirudo.privilege-*"
+    ],
+    "alert_suppression": {
+      "group_by": [
+        "host.name",
+        "process.name"
+      ],
+      "duration": {
+        "value": 30,
+        "unit": "m"
+      },
+      "missing_fields_strategy": "suppress"
+    },
+    "max_signals": 100,
+    "rule_id": "shirudo-ptrace-attach",
+    "related_integrations": [
+      {
+        "package": "shirudo",
+        "version": "^0.1.0"
+      }
+    ],
+    "required_fields": [],
+    "setup": "Install the **Shirudo** integration (the package that ships this rule) so the `logs-shirudo.*` data streams, mappings and ECS pipelines exist, then point your Shirudo targets at an OpenTelemetry Collector (contrib build) using the reference config in the integration's documentation. Process lineage (Session View) needs the `kernel-obs-lineage` upatch; sandbox refusals need `app-sandbox-audit`.",
+    "version": 2
+  },
+  "references": [],
+  "coreMigrationVersion": "8.8.0",
+  "typeMigrationVersion": "10.4.0"
+}

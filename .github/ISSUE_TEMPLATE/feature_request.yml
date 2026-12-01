@@ -1,0 +1,9 @@
+name: Idea or request
+description: A new rule, dashboard, data stream or doc
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like, and what problem does it solve?
+    validations: {required: true}

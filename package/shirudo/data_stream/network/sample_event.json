@@ -1,0 +1,92 @@
+{
+  "@timestamp": "2026-12-01T14:58:10.065Z",
+  "data_stream": {
+    "dataset": "shirudo.network",
+    "namespace": "default",
+    "type": "logs"
+  },
+  "destination": {
+    "bytes": 8192,
+    "ip": "93.184.216.34",
+    "packets": 20,
+    "port": 443
+  },
+  "ecs": {
+    "version": "9.5.0"
+  },
+  "event": {
+    "action": "network_flow",
+    "category": [
+      "network"
+    ],
+    "dataset": "shirudo.network",
+    "end": "2026-12-01T14:58:10.065Z",
+    "ingested": "2026-12-01T14:58:11.572847124Z",
+    "kind": "event",
+    "module": "shirudo",
+    "provider": "kernel-obs",
+    "start": "2026-12-01T14:58:06.565Z",
+    "type": [
+      "connection",
+      "start"
+    ]
+  },
+  "host": {
+    "name": "shirudo-vm-1"
+  },
+  "network": {
+    "bytes": 10240,
+    "direction": "egress",
+    "packets": 32,
+    "transport": "tcp",
+    "type": "ipv4"
+  },
+  "observer": {
+    "product": "shirudo",
+    "vendor": "shirudo-dev",
+    "version": "58d3fa7"
+  },
+  "process": {
+    "pid": 4242
+  },
+  "related": {
+    "ip": [
+      "93.184.216.34"
+    ]
+  },
+  "service": {},
+  "shirudo": {
+    "cgroup_id": "8123",
+    "executable": {
+      "dev": 259,
+      "ino": "131077"
+    },
+    "export_time": "2026-12-01T14:58:10.565Z",
+    "interval": {
+      "lost": 0,
+      "overflow": 0,
+      "peek": false,
+      "since": "2026-12-01T14:58:05.565Z",
+      "used": 0
+    },
+    "map": {
+      "name": "net"
+    },
+    "net": {
+      "family": "inet",
+      "role": "initiator"
+    },
+    "record": {
+      "count": 3,
+      "first_seen": "2026-12-01T14:58:06.565Z",
+      "last_seen": "2026-12-01T14:58:10.065Z"
+    },
+    "upatch": {
+      "name": "kernel-obs"
+    }
+  },
+  "source": {
+    "bytes": 2048,
+    "packets": 12
+  }
+}

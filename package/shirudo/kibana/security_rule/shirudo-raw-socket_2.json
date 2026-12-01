@@ -1,0 +1,78 @@
+{
+  "id": "shirudo-raw-socket_2",
+  "type": "security-rule",
+  "attributes": {
+    "author": [
+      "Shirudo Elastic integration"
+    ],
+    "description": "A process created an AF_PACKET or AF_XDP socket: packet capture, or a custom network stack.",
+    "false_positives": [
+      "tcpdump, DHCP clients and network monitoring agents."
+    ],
+    "from": "now-7m",
+    "interval": "1m",
+    "language": "kuery",
+    "license": "Apache-2.0",
+    "name": "Shirudo \u00b7 Packet or XDP socket created",
+    "note": "## Triage\n- `process.name`, the pid and the session show who. `tcpdump`, DHCP clients and monitoring agents are expected; an unexpected binary opening a packet socket is sniffing or running its own network stack.\n- `shirudo.socket.family` says `packet` or `xdp`.",
+    "query": "shirudo.socket.operation : \"create\" and shirudo.socket.family : (\"packet\" or \"xdp\")",
+    "references": [
+      "https://docs.shirudo.dev/security/tamper-counters.html"
+    ],
+    "risk_score": 47,
+    "severity": "medium",
+    "tags": [
+      "Shirudo",
+      "Data Source: Shirudo",
+      "Domain: Endpoint",
+      "OS: Linux",
+      "Use Case: Threat Detection"
+    ],
+    "threat": [
+      {
+        "framework": "MITRE ATT&CK",
+        "tactic": {
+          "id": "TA0006",
+          "name": "Credential Access",
+          "reference": "https://attack.mitre.org/tactics/TA0006/"
+        },
+        "technique": [
+          {
+            "id": "T1040",
+            "name": "Network Sniffing",
+            "reference": "https://attack.mitre.org/techniques/T1040/"
+          }
+        ]
+      }
+    ],
+    "type": "query",
+    "index": [
+      "logs-shirudo.network-*"
+    ],
+    "alert_suppression": {
+      "group_by": [
+        "host.name",
+        "process.pid"
+      ],
+      "duration": {
+        "value": 30,
+        "unit": "m"
+      },
+      "missing_fields_strategy": "suppress"
+    },
+    "max_signals": 100,
+    "rule_id": "shirudo-raw-socket",
+    "related_integrations": [
+      {
+        "package": "shirudo",
+        "version": "^0.1.0"
+      }
+    ],
+    "required_fields": [],
+    "setup": "Install the **Shirudo** integration (the package that ships this rule) so the `logs-shirudo.*` data streams, mappings and ECS pipelines exist, then point your Shirudo targets at an OpenTelemetry Collector (contrib build) using the reference config in the integration's documentation. Process lineage (Session View) needs the `kernel-obs-lineage` upatch; sandbox refusals need `app-sandbox-audit`.",
+    "version": 2
+  },
+  "references": [],
+  "coreMigrationVersion": "8.8.0",
+  "typeMigrationVersion": "10.4.0"
+}

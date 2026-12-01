@@ -1,0 +1,39 @@
+format_version: 3.5.0
+name: shirudo
+title: Shirudo
+version: 0.1.0
+source:
+  license: Apache-2.0
+description: ECS-normalised host-security telemetry, Session View and block alerts for Shirudo (BPF-based Linux security platform).
+type: integration
+categories:
+  - security
+  - edr_xdr
+conditions:
+  kibana:
+    version: "^9.6.0"
+  elastic:
+    subscription: basic
+    capabilities:
+      - security
+icons:
+  - src: /img/shirudo.svg
+    title: Shirudo
+    size: 96x96
+    type: image/svg+xml
+screenshots:
+  - src: /img/host-trust.png
+    title: Host trust dashboard
+    size: 1700x1450
+    type: image/png
+  - src: /img/activity.png
+    title: Activity dashboard
+    size: 1700x1450
+    type: image/png
+  - src: /img/session-view.png
+    title: Session View on an alert
+    size: 2400x1420
+    type: image/png
+owner:
+  github: ScottElastic
+  type: community

@@ -1,0 +1,51 @@
+- name: shirudo.map.name
+  type: keyword
+  description: Name of the upatch map the record came from.
+- name: shirudo.upatch.name
+  type: keyword
+  description: Name of the upatch that owns the map.
+- name: shirudo.export_time
+  type: date
+  description: Wall-clock time the target built the OTLP document.
+- name: shirudo.interval.since
+  type: date
+  description: Start of the export interval the record is a delta of.
+- name: shirudo.interval.used
+  type: long
+  description: Table entries used in the interval.
+- name: shirudo.interval.overflow
+  type: long
+  description: Allocations the table refused in the interval; above zero means records were lost.
+- name: shirudo.interval.lost
+  type: long
+  description: Previous exports left unfinished.
+- name: shirudo.interval.dropped
+  type: long
+  description: Records the decoder left out to keep the snapshot under map_export.log_record_max_bytes (a burst).
+- name: shirudo.interval.peek
+  type: boolean
+  description: The snapshot was a non-draining peek.
+- name: shirudo.process.session_unknown
+  type: boolean
+  description: The session leader is no ancestor of the process (it daemonised); the process stands in for it.
+- name: shirudo.process.group_unknown
+  type: boolean
+  description: The group leader is no ancestor of the process.
+- name: shirudo.process.args_truncated
+  type: boolean
+  description: The arguments were cut at 127 bytes.
+- name: shirudo.process.walk_cut
+  type: boolean
+  description: The ancestor walk stopped at its depth limit, so the entry leader may be too low in the tree.
+- name: shirudo.process.tty
+  type: long
+  description: Controlling terminal as major << 20 | minor; 0 without one.
+- name: shirudo.executable.dev
+  type: long
+  description: Device number of the executing image's inode.
+- name: shirudo.executable.ino
+  type: keyword
+  description: Inode number of the executing image.
+- name: shirudo.cgroup_id
+  type: keyword
+  description: cgroup id of the task.

@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests and generated files
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Syntax check
+        run: |
+          python -m compileall -q scripts tests
+          for f in scripts/*.sh; do bash -n "$f"; done
+      - name: CVE verdict logic
+        run: python tests/exposure_test.py
+      - name: Process decoder (Lua)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lua5.4
+          command -v lua >/dev/null || sudo ln -s /usr/bin/lua5.4 /usr/local/bin/lua
+          python tests/proc_decoder_check.py
+      - name: Generated files are what the generators produce
+        run: |
+          python scripts/gen_package.py
+          python scripts/gen_pipelines.py
+          python scripts/gen_rules.py
+          python scripts/gen_docs_rules.py
+          git diff --exit-code
+
+  package:
+    name: Fleet package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch elastic-package
+        run: scripts/setup-tools.sh elastic-package
+      - name: Lint
+        run: cd package/shirudo && ../../tools/bin/elastic-package lint
+      - name: Build, and the package documentation is current
+        run: |
+          cd package/shirudo && ../../tools/bin/elastic-package build
+          cd ../.. && git diff --exit-code package/shirudo/docs
+
+  pipelines:
+    name: Ingest pipelines (Elasticsearch _simulate)
+    runs-on: ubuntu-latest
+    services:
+      elasticsearch:
+        image: docker.elastic.co/elasticsearch/elasticsearch:9.5.7
+        env:
+          discovery.type: single-node
+          xpack.security.enabled: "false"
+          ES_JAVA_OPTS: -Xms512m -Xmx512m
+        ports: ["9200:9200"]
+        options: >-
+          --health-cmd "curl -fs http://localhost:9200/_cluster/health"
+          --health-interval 10s --health-timeout 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pyyaml
+      - name: Run the pipeline tests
+        env:
+          ES_URL: http://localhost:9200
+          KIBANA_URL: http://localhost:5601     # unused by these tests; the client wants it set
+          API_KEY: ci                           # ignored: security is off on this throwaway node
+        run: python scripts/test_pipelines.py
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

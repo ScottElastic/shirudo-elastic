@@ -1,0 +1,65 @@
+{
+  "rule_id": "shi-raw-socket",
+  "name": "Shirudo \u00b7 Packet or XDP socket created",
+  "description": "A process created an AF_PACKET or AF_XDP socket: packet capture, or a custom network stack.",
+  "type": "query",
+  "query": "shirudo.socket.operation : \"create\" and shirudo.socket.family : (\"packet\" or \"xdp\")",
+  "severity": "medium",
+  "risk_score": 47,
+  "interval": "1m",
+  "from": "now-7m",
+  "to": "now",
+  "enabled": true,
+  "author": [
+    "Shirudo Elastic integration"
+  ],
+  "license": "Apache-2.0",
+  "references": [
+    "https://docs.shirudo.dev/security/tamper-counters.html"
+  ],
+  "false_positives": [
+    "tcpdump, DHCP clients and network monitoring agents."
+  ],
+  "max_signals": 100,
+  "version": 1,
+  "tags": [
+    "Shirudo",
+    "Data Source: Shirudo",
+    "Domain: Endpoint",
+    "OS: Linux",
+    "Use Case: Threat Detection"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0006",
+        "name": "Credential Access",
+        "reference": "https://attack.mitre.org/tactics/TA0006/"
+      },
+      "technique": [
+        {
+          "id": "T1040",
+          "name": "Network Sniffing",
+          "reference": "https://attack.mitre.org/techniques/T1040/"
+        }
+      ]
+    }
+  ],
+  "note": "## Triage\n- `process.name`, the pid and the session show who. `tcpdump`, DHCP clients and monitoring agents are expected; an unexpected binary opening a packet socket is sniffing or running its own network stack.\n- `shirudo.socket.family` says `packet` or `xdp`.",
+  "language": "kuery",
+  "index": [
+    "logs-shirudo.network-*"
+  ],
+  "alert_suppression": {
+    "group_by": [
+      "host.name",
+      "process.pid"
+    ],
+    "duration": {
+      "value": 30,
+      "unit": "m"
+    },
+    "missing_fields_strategy": "suppress"
+  }
+}

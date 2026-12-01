@@ -1,0 +1,67 @@
+{
+  "rule_id": "shi-sandbox-denied",
+  "name": "Shirudo \u00b7 Sandbox blocked an operation",
+  "description": "app-sandbox refused an operation of a sandboxed application: it tried to run a program, reach an address, open a raw socket or create, rename or write a file its policy forbids. For a web application this is what an attacker with code execution does first (run a shell, write a web shell, phone home), and it was stopped. `shirudo.deny.target` names what was refused and `shirudo.deny.sandbox_names` the policy. Shirudo itself emits nothing on a refusal; these records come from the audit fork of app-sandbox.",
+  "type": "query",
+  "query": "event.provider : \"app-sandbox-audit\" and event.outcome : \"failure\"",
+  "severity": "high",
+  "risk_score": 73,
+  "interval": "1m",
+  "from": "now-7m",
+  "to": "now",
+  "enabled": true,
+  "author": [
+    "Shirudo Elastic integration"
+  ],
+  "license": "Apache-2.0",
+  "references": [
+    "https://docs.shirudo.dev/security/tamper-counters.html"
+  ],
+  "false_positives": [
+    "A legitimate application behaviour the policy has not allowed yet: add it to sandbox.toml and re-sign."
+  ],
+  "max_signals": 100,
+  "version": 1,
+  "tags": [
+    "Shirudo",
+    "Data Source: Shirudo",
+    "Domain: Endpoint",
+    "OS: Linux",
+    "Use Case: Threat Detection",
+    "Use Case: Defense Impairment"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0001",
+        "name": "Initial Access",
+        "reference": "https://attack.mitre.org/tactics/TA0001/"
+      },
+      "technique": [
+        {
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application",
+          "reference": "https://attack.mitre.org/techniques/T1190/"
+        }
+      ]
+    }
+  ],
+  "note": "## Triage\n- The process and its parent in the alert are the sandboxed application; look up its session in Session View when the host also runs kernel-obs-lineage.\n- A refused `exec` or `create` of a script file right after a request to the application is the classic web-shell sequence.\n- Nothing was executed or written: the refusal is the whole event. Check whether the application ran the same operation successfully before the sandbox loaded.",
+  "language": "kuery",
+  "index": [
+    "logs-shirudo.block-*"
+  ],
+  "alert_suppression": {
+    "group_by": [
+      "host.name",
+      "shirudo.deny.operation",
+      "process.name"
+    ],
+    "duration": {
+      "value": 30,
+      "unit": "m"
+    },
+    "missing_fields_strategy": "suppress"
+  }
+}

@@ -1,0 +1,86 @@
+---
+description: Pipeline for Shirudo upatch records - maps the collector document to ECS.
+processors:
+  - set:
+      field: ecs.version
+      value: '9.5.0'
+  - set:
+      field: observer.vendor
+      value: shirudo-dev
+  - set:
+      field: observer.product
+      value: shirudo
+  - script:
+      tag: decode_upatch
+      description: Decode the Shirudo record into ECS and shirudo.* fields.
+      lang: painless
+      source: |
+        long num(def v) {
+          if (v == null) { return 0L; }
+          if (v instanceof Number) { return ((Number) v).longValue(); }
+          String s = v.toString();
+          int dot = s.indexOf('.');
+          return Long.parseLong(dot > 0 ? s.substring(0, dot) : s);   // the collector's JSON parser sends integers as 5461.0
+        }
+        String iso(def v) {
+          if (v == null) { return null; }
+          long ns = num(v);
+          return ns == 0L ? null : Instant.ofEpochMilli(ns / 1000000L).toString();
+        }
+        String str(def v) { return v == null ? null : v.toString(); }
+        Map mp(def v) { return v instanceof Map ? (Map) v : new HashMap(); }
+        String eid(String h, long pid, def startNs) { return h + '-' + pid + '-' + (startNs == null ? '0' : startNs.toString()); }
+        Map ensure(Map m, String k) { if (!(m.get(k) instanceof Map)) { m.put(k, new HashMap()); } return (Map) m.get(k); }
+        def r = ctx.shirudo?.record;
+        if (r == null) { throw new IllegalArgumentException('shirudo.record is missing'); }
+        Map sh = ctx.shirudo;
+        Map ev = ensure(ctx, 'event');
+        String exported = iso(sh.export_time_unix_nano);
+        if (exported != null) { sh.export_time = exported; }
+        if (sh.interval instanceof Map) {
+          Map iv = sh.interval;
+          String since = iso(iv.since_unix_nano);
+          iv.remove('since_unix_nano');
+          if (since != null) { iv.since = since; }
+        }
+
+        if (exported != null) { ctx['@timestamp'] = exported; }
+        ev.kind = 'state'; ev.category = ['configuration']; ev.type = ['info']; ev.action = 'upatch_inventory'; ev.provider = 'shirudo';
+        Map up = ensure(sh, 'upatch');
+        up.name = str(r.name);
+        up.type = str(r.type);
+        up.payload_type = str(r.payload_type);
+        up.loaded = r.loaded == true;
+        up.archived = r.archived == true;
+        String h = str(r.payload_sha256);
+        if (h != null) { ensure(ensure(ctx, 'file'), 'hash').sha256 = h; }
+        if (sh.inventory instanceof Map && sh.inventory.schema != null) { sh.inventory.schema = num(sh.inventory.schema); }
+
+        sh.remove('record');
+        sh.remove('export_time_unix_nano');
+  - set:
+      field: observer.version
+      copy_from: service.version
+      ignore_empty_value: true
+      if: ctx.service?.version != null
+  - remove:
+      field: service.version
+      ignore_missing: true
+      if: ctx.service?.name == null
+  - set:
+      field: event.ingested
+      value: '{{_ingest.timestamp}}'
+  - remove:
+      field: shirudo.export_time_unix_nano
+      ignore_missing: true
+on_failure:
+  - set:
+      field: event.kind
+      value: pipeline_error
+  - append:
+      field: error.message
+      value: '{{{ _ingest.on_failure_message }}}'
+  - append:
+      field: tags
+      value: preserve_original_event
+      allow_duplicates: false

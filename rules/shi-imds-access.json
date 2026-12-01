@@ -1,0 +1,72 @@
+{
+  "rule_id": "shi-imds-access",
+  "name": "Shirudo \u00b7 Process contacted the cloud metadata service",
+  "description": "kernel-obs recorded a process reaching the instance metadata address (169.254.169.254 / fd00:ec2::254). On a host that does not expect it this is the first step of credential theft from the instance role.",
+  "type": "query",
+  "query": "event.action : \"watchlist_connect\" and shirudo.watch.category : \"cloud-metadata\"",
+  "severity": "medium",
+  "risk_score": 47,
+  "interval": "1m",
+  "from": "now-7m",
+  "to": "now",
+  "enabled": true,
+  "author": [
+    "Shirudo Elastic integration"
+  ],
+  "license": "Apache-2.0",
+  "references": [
+    "https://docs.shirudo.dev/security/tamper-counters.html"
+  ],
+  "false_positives": [
+    "Cloud agents, SDKs and instance bootstrap tooling read the metadata service by design."
+  ],
+  "max_signals": 100,
+  "version": 1,
+  "tags": [
+    "Shirudo",
+    "Data Source: Shirudo",
+    "Domain: Endpoint",
+    "OS: Linux",
+    "Use Case: Threat Detection"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0006",
+        "name": "Credential Access",
+        "reference": "https://attack.mitre.org/tactics/TA0006/"
+      },
+      "technique": [
+        {
+          "id": "T1552",
+          "name": "Unsecured Credentials",
+          "reference": "https://attack.mitre.org/techniques/T1552/",
+          "subtechnique": [
+            {
+              "id": "T1552.005",
+              "name": "Cloud Instance Metadata API",
+              "reference": "https://attack.mitre.org/techniques/T1552/005/"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "note": "## Triage\n- `process.name`, the pid and `destination.ip` say who. Look the same pid up in `logs-shirudo.process-*` (Session View) for its command line and session.\n- Cloud agents and SDKs read the metadata service at start-up; an interactive shell or a web application worker doing it is the concern.\n- Work out what the instance role can reach, and rotate its credentials if the access was not expected.",
+  "language": "kuery",
+  "index": [
+    "logs-shirudo.network-*"
+  ],
+  "alert_suppression": {
+    "group_by": [
+      "host.name",
+      "process.pid"
+    ],
+    "duration": {
+      "value": 30,
+      "unit": "m"
+    },
+    "missing_fields_strategy": "suppress"
+  }
+}

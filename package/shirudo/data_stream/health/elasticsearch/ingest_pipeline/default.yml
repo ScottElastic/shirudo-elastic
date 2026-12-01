@@ -1,0 +1,141 @@
+---
+description: Pipeline for Shirudo health records - maps the collector document to ECS.
+processors:
+  - set:
+      field: ecs.version
+      value: '9.5.0'
+  - append:
+      field: tags
+      value: preserve_original_event
+      allow_duplicates: false
+  - set:
+      field: observer.vendor
+      value: shirudo-dev
+  - set:
+      field: observer.product
+      value: shirudo
+  - script:
+      tag: decode_health
+      description: Decode the Shirudo record into ECS and shirudo.* fields.
+      lang: painless
+      source: |
+        long num(def v) {
+          if (v == null) { return 0L; }
+          if (v instanceof Number) { return ((Number) v).longValue(); }
+          String s = v.toString();
+          int dot = s.indexOf('.');
+          return Long.parseLong(dot > 0 ? s.substring(0, dot) : s);   // the collector's JSON parser sends integers as 5461.0
+        }
+        String iso(def v) {
+          if (v == null) { return null; }
+          long ns = num(v);
+          return ns == 0L ? null : Instant.ofEpochMilli(ns / 1000000L).toString();
+        }
+        String str(def v) { return v == null ? null : v.toString(); }
+        Map mp(def v) { return v instanceof Map ? (Map) v : new HashMap(); }
+        String eid(String h, long pid, def startNs) { return h + '-' + pid + '-' + (startNs == null ? '0' : startNs.toString()); }
+        Map ensure(Map m, String k) { if (!(m.get(k) instanceof Map)) { m.put(k, new HashMap()); } return (Map) m.get(k); }
+        def r = ctx.shirudo?.record;
+        if (r == null) { throw new IllegalArgumentException('shirudo.record is missing'); }
+        Map sh = ctx.shirudo;
+        Map ev = ensure(ctx, 'event');
+        String exported = iso(sh.export_time_unix_nano);
+        if (exported != null) { sh.export_time = exported; }
+        if (sh.interval instanceof Map) {
+          Map iv = sh.interval;
+          String since = iso(iv.since_unix_nano);
+          iv.remove('since_unix_nano');
+          if (since != null) { iv.since = since; }
+        }
+
+        String ts = exported;
+        if (ts != null) { ctx['@timestamp'] = ts; }
+        String verdict = str(r.verdict);
+        int sev = verdict == 'ok' ? 9 : ((verdict == 'degraded' || verdict == 'init-pending' || verdict == 'reboot-pending') ? 13 : 17);
+        ev.severity = sev;
+        ev.kind = 'event'; ev.category = ['host']; ev.type = ['info']; ev.action = 'keepalive'; ev.provider = 'shirudo';
+        ctx.log = ['level': sev == 9 ? 'info' : (sev == 13 ? 'warn' : 'error')];
+        Map host = ensure(ctx, 'host');
+        host.boot = ['id': r.boot_id];
+        host.os = ['kernel': r.kernel_release];
+        if (r.schema != null) { sh.schema = r.schema; }
+        if (r.version_id != null) { sh.version_id = r.version_id; }
+        if (r.config_root != null) { sh.config_root = r.config_root; }
+        Map img = new HashMap();
+        if (r.image_id != null) { img.id = r.image_id; }
+        if (r.image_version != null) { img.version = r.image_version; }
+        if (r.image_root != null) { img.root = r.image_root; }
+        if (!img.isEmpty()) { sh.image = img; }
+        long cond = num(r.cond);
+        long flags = num(r.flags);
+        def cn = ['lsm_attached', 'keyring_sealed', 'chain_intact', 'upatches_measured', 'tpm_measured', 'config_active', 'xdp_covered'];
+        def st = ['not_evaluated', 'ok', 'warn', 'alert'];
+        Map c = new HashMap();
+        for (int i = 0; i < cn.size(); i++) { c.put(cn.get(i), st.get((int) ((cond >> (2 * i)) & 3L))); }
+        def fnm = ['register_rebound', 'bound_late', 'tree_log_mismatch', 'tamper_unavailable', 'tree_op_pending', 'snapshot_unsettled', 'integrity_unavailable'];
+        Map fl = new HashMap();
+        for (int i = 0; i < fnm.size(); i++) { fl.put(fnm.get(i), ((flags >> i) & 1L) == 1L); }
+        sh.health = ['verdict': verdict, 'condition': c, 'flag': fl, 'cond_raw': cond, 'flags_raw': flags];
+        def tn = ['load_not_loader', 'load_unsigned', 'load_unverified', 'load_keyring_kind', 'load_keyring', 'map_create', 'map_write', 'map_fd_write', 'prog_run', 'prog_attach', 'obj_pin', 'bpf_command', 'exe_identity', 'keyring_write', 'pin_unlink', 'pin_rename', 'pin_xattr', 'bpffs_umount', 'bpffs_umount_above', 'bpffs_mount', 'seal_write', 'seal_unlink', 'seal_rename', 'seal_setattr', 'seal_xattr', 'seal_label', 'seal_ptrace', 'seal_perf', 'exec_traced', 'seal_entry', 'perf_attach', 'pin_entry', 'seal_copy_up', 'kexec', 'tpm_extend', 'tpm_write', 'obj_get', 'seal_signal', 'seal_core_dump', 'seal_uprobe', 'xattr_handle', 'exec_shared', 'seal_rlimit'];
+        Map tm = new HashMap();
+        long tt = 0L;
+        if (r.tamper instanceof List) {
+          for (int i = 0; i < r.tamper.size(); i++) {
+            long v = num(r.tamper.get(i));
+            tm.put(i < tn.size() ? tn.get(i) : 'counter_' + i, v);
+            tt += v;
+          }
+          tm.total = tt;
+          sh.tamper = tm;
+        }
+        def in_ = ['module_signature', 'dev_mem', 'efi_test', 'kexec_signature', 'pci_access', 'io_port', 'msr', 'acpi_tables', 'device_tree', 'pcmcia_cis', 'tiocsserial', 'module_parameters', 'mmiotrace', 'debugfs', 'xmon_write', 'bpf_write_user', 'dbg_write_kernel', 'rtas_error_injection', 'xen_user_actions', 'kcore', 'hibernate_location', 'other'];
+        Map im = new HashMap();
+        long it = 0L;
+        if (r.integrity instanceof List) {
+          for (int i = 0; i < r.integrity.size(); i++) {
+            long v = num(r.integrity.get(i));
+            im.put(i < in_.size() ? in_.get(i) : 'counter_' + i, v);
+            it += v;
+          }
+          im.total = it;
+          sh.integrity = im;
+        }
+        Map tree = new HashMap();
+        for (String k : ['tree_id', 'generation', 'base_seq', 'last_seq', 'base_root', 'projection_root', 'mask']) {
+          if (r.get(k) != null) { tree.put(k == 'tree_id' ? 'id' : k, r.get(k)); }
+        }
+        if (!tree.isEmpty()) { sh.tree = tree; }
+        Map up = new HashMap();
+        if (r.set_sha256 != null) { up.set_sha256 = r.set_sha256; }
+        if (r.count != null) { up.count = num(r.count); }
+        if (r.not_ok != null) { up.not_ok = num(r.not_ok); }
+        if (!up.isEmpty()) { sh.upatches = up; }
+
+        sh.remove('record');
+        sh.remove('export_time_unix_nano');
+  - set:
+      field: observer.version
+      copy_from: service.version
+      ignore_empty_value: true
+      if: ctx.service?.version != null
+  - remove:
+      field: service.version
+      ignore_missing: true
+      if: ctx.service?.name == null
+  - set:
+      field: event.ingested
+      value: '{{_ingest.timestamp}}'
+  - remove:
+      field: shirudo.export_time_unix_nano
+      ignore_missing: true
+on_failure:
+  - set:
+      field: event.kind
+      value: pipeline_error
+  - append:
+      field: error.message
+      value: '{{{ _ingest.on_failure_message }}}'
+  - append:
+      field: tags
+      value: preserve_original_event
+      allow_duplicates: false

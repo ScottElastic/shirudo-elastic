@@ -1,0 +1,85 @@
+{
+  "id": "shirudo-sensitive-file-write_2",
+  "type": "security-rule",
+  "attributes": {
+    "author": [
+      "Shirudo Elastic integration"
+    ],
+    "description": "A process opened a watched credential or persistence file (authorized_keys, sudoers, shadow, private keys, .netrc, .git-credentials...) for writing.",
+    "false_positives": [
+      "Package managers, useradd/passwd and configuration management."
+    ],
+    "from": "now-7m",
+    "interval": "1m",
+    "language": "kuery",
+    "license": "Apache-2.0",
+    "name": "Shirudo \u00b7 Credential or persistence file opened for writing",
+    "note": "## Triage\n- `file.path` and `process.name` say who wrote what. A package manager or `useradd` during provisioning is expected; `bash` or `python` writing `authorized_keys` right after an unusual login is persistence.\n- Check the session in `logs-shirudo.process-*` (same host, same time) for the login and the commands around it.\n- Review the file's current content on the host.",
+    "query": "event.category : \"file\" and shirudo.file.mode : (\"w\" or \"rw\")",
+    "references": [
+      "https://docs.shirudo.dev/security/tamper-counters.html"
+    ],
+    "risk_score": 73,
+    "severity": "high",
+    "tags": [
+      "Shirudo",
+      "Data Source: Shirudo",
+      "Domain: Endpoint",
+      "OS: Linux",
+      "Use Case: Threat Detection"
+    ],
+    "threat": [
+      {
+        "framework": "MITRE ATT&CK",
+        "tactic": {
+          "id": "TA0003",
+          "name": "Persistence",
+          "reference": "https://attack.mitre.org/tactics/TA0003/"
+        },
+        "technique": [
+          {
+            "id": "T1098",
+            "name": "Account Manipulation",
+            "reference": "https://attack.mitre.org/techniques/T1098/",
+            "subtechnique": [
+              {
+                "id": "T1098.004",
+                "name": "SSH Authorized Keys",
+                "reference": "https://attack.mitre.org/techniques/T1098/004/"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "type": "query",
+    "index": [
+      "logs-shirudo.file-*"
+    ],
+    "alert_suppression": {
+      "group_by": [
+        "host.name",
+        "file.path"
+      ],
+      "duration": {
+        "value": 30,
+        "unit": "m"
+      },
+      "missing_fields_strategy": "suppress"
+    },
+    "max_signals": 100,
+    "rule_id": "shirudo-sensitive-file-write",
+    "related_integrations": [
+      {
+        "package": "shirudo",
+        "version": "^0.1.0"
+      }
+    ],
+    "required_fields": [],
+    "setup": "Install the **Shirudo** integration (the package that ships this rule) so the `logs-shirudo.*` data streams, mappings and ECS pipelines exist, then point your Shirudo targets at an OpenTelemetry Collector (contrib build) using the reference config in the integration's documentation. Process lineage (Session View) needs the `kernel-obs-lineage` upatch; sandbox refusals need `app-sandbox-audit`.",
+    "version": 2
+  },
+  "references": [],
+  "coreMigrationVersion": "8.8.0",
+  "typeMigrationVersion": "10.4.0"
+}

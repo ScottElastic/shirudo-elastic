@@ -1,0 +1,52 @@
+{
+  "@timestamp": "2026-12-01T14:58:10.565Z",
+  "data_stream": {
+    "dataset": "shirudo.upatch",
+    "namespace": "default",
+    "type": "logs"
+  },
+  "ecs": {
+    "version": "9.5.0"
+  },
+  "event": {
+    "action": "upatch_inventory",
+    "category": [
+      "configuration"
+    ],
+    "dataset": "shirudo.upatch",
+    "ingested": "2026-12-01T14:58:12.758536262Z",
+    "kind": "state",
+    "module": "shirudo",
+    "provider": "shirudo",
+    "type": [
+      "info"
+    ]
+  },
+  "file": {
+    "hash": {
+      "sha256": "e4ce20c38a06c84ba85bae711aad4cf7b1e8eed03b464b9be76cbc629738575b"
+    }
+  },
+  "host": {
+    "name": "shirudo-vm-1"
+  },
+  "observer": {
+    "product": "shirudo",
+    "vendor": "shirudo-dev",
+    "version": "58d3fa7"
+  },
+  "service": {},
+  "shirudo": {
+    "export_time": "2026-12-01T14:58:10.565Z",
+    "inventory": {
+      "schema": 1
+    },
+    "upatch": {
+      "archived": true,
+      "loaded": true,
+      "name": "app-sandbox-audit",
+      "payload_type": "bpf",
+      "type": "load"
+    }
+  }
+}

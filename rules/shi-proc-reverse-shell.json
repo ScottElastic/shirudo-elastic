@@ -1,0 +1,72 @@
+{
+  "rule_id": "shi-proc-reverse-shell",
+  "name": "Shirudo \u00b7 Shell with a network redirect on its command line",
+  "description": "A process command line contains /dev/tcp/ or /dev/udp/, the bash idiom for a reverse shell or a raw connection.\n\nOpen the alert's **Session View** tab to see the whole session around this process: how the user got in (entry leader), the shell, and every command before and after.",
+  "type": "query",
+  "query": "event.action : \"exec\" and process.command_line : (*dev/tcp/* or *dev/udp/*)",
+  "severity": "high",
+  "risk_score": 73,
+  "interval": "1m",
+  "from": "now-7m",
+  "to": "now",
+  "enabled": true,
+  "author": [
+    "Shirudo Elastic integration"
+  ],
+  "license": "Apache-2.0",
+  "references": [
+    "https://docs.shirudo.dev/security/tamper-counters.html"
+  ],
+  "false_positives": [
+    "Administration scripts that use bash's /dev/tcp for port checks or health probes."
+  ],
+  "max_signals": 100,
+  "version": 1,
+  "tags": [
+    "Shirudo",
+    "Data Source: Shirudo",
+    "Domain: Endpoint",
+    "OS: Linux",
+    "Use Case: Threat Detection"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0002",
+        "name": "Execution",
+        "reference": "https://attack.mitre.org/tactics/TA0002/"
+      },
+      "technique": [
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter",
+          "reference": "https://attack.mitre.org/techniques/T1059/",
+          "subtechnique": [
+            {
+              "id": "T1059.004",
+              "name": "Unix Shell",
+              "reference": "https://attack.mitre.org/techniques/T1059/004/"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "note": "## Triage\n- The Session View shows the shell, its parent and what ran before and after: how the attacker got in and what they did next.\n- Find the destination in `logs-shirudo.network-*` for the same host and time.\n- Treat it as an incident and contain the host through your usual process, outside this integration.",
+  "language": "kuery",
+  "index": [
+    "logs-shirudo.process-*"
+  ],
+  "alert_suppression": {
+    "group_by": [
+      "host.name",
+      "process.entry_leader.entity_id"
+    ],
+    "duration": {
+      "value": 30,
+      "unit": "m"
+    },
+    "missing_fields_strategy": "suppress"
+  }
+}

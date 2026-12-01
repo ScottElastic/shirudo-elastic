@@ -1,0 +1,33 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: The tag matches the package version
+        run: |
+          v="$(sed -n 's/^version: *//p' package/shirudo/manifest.yml | head -1)"
+          [ "v$v" = "${GITHUB_REF_NAME}" ] || { echo "tag ${GITHUB_REF_NAME} does not match manifest version $v" >&2; exit 1; }
+      - name: Build the package
+        run: |
+          scripts/setup-tools.sh elastic-package
+          (cd package/shirudo && ../../tools/bin/elastic-package build)
+      - name: Export the importable rules and dashboards
+        run: python scripts/export_assets.py
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" --generate-notes --title "${GITHUB_REF_NAME}" \
+            build/packages/shirudo-*.zip dist/shirudo-rules.ndjson dist/shirudo-dashboards.ndjson

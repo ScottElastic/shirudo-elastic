@@ -1,0 +1,63 @@
+{
+  "rule_id": "shi-bpf-loads-refused",
+  "name": "Shirudo \u00b7 Shirudo refused BPF program loads",
+  "description": "Something tried to load an unsigned BPF program, or to run bpf() commands Shirudo has not classified, and was refused. Shirudo's lockdown means only signed upatches run BPF, so any BPF-based agent on the host cannot work: it fails and usually retries. Measured with Elastic Defend on a test target: its host-isolation component loads a kprobe at start, is refused (`-EACCES`), exits with status 37, and systemd restarts it 16 times, about 118 LoadNotLoader and 50 BpfCommand refusals in ten minutes, and the agent reports DEGRADED. `refused_by` names the counters.",
+  "type": "esql",
+  "query": "FROM logs-shirudo.health-*\n| WHERE @timestamp >= NOW() - 30 minutes AND shirudo.tamper.total IS NOT NULL\n| STATS older = MAX(shirudo.tamper.total) WHERE @timestamp < NOW() - 5 minutes,\n        last_seen = MAX(@timestamp),\n        o_load_not_loader = MAX(shirudo.tamper.load_not_loader) WHERE @timestamp < NOW() - 5 minutes,\n        n_load_not_loader = MAX(shirudo.tamper.load_not_loader) WHERE @timestamp >= NOW() - 5 minutes,\n        o_bpf_command = MAX(shirudo.tamper.bpf_command) WHERE @timestamp < NOW() - 5 minutes,\n        n_bpf_command = MAX(shirudo.tamper.bpf_command) WHERE @timestamp >= NOW() - 5 minutes,\n        o_map_create = MAX(shirudo.tamper.map_create) WHERE @timestamp < NOW() - 5 minutes,\n        n_map_create = MAX(shirudo.tamper.map_create) WHERE @timestamp >= NOW() - 5 minutes,\n        o_obj_get = MAX(shirudo.tamper.obj_get) WHERE @timestamp < NOW() - 5 minutes,\n        n_obj_get = MAX(shirudo.tamper.obj_get) WHERE @timestamp >= NOW() - 5 minutes\n  BY host.name, host.boot.id\n| WHERE older IS NOT NULL\n| EVAL refusals_added = COALESCE(n_load_not_loader, o_load_not_loader, 0) - COALESCE(o_load_not_loader, 0) + COALESCE(n_bpf_command, o_bpf_command, 0) - COALESCE(o_bpf_command, 0) + COALESCE(n_map_create, o_map_create, 0) - COALESCE(o_map_create, 0) + COALESCE(n_obj_get, o_obj_get, 0) - COALESCE(o_obj_get, 0)\n| WHERE refusals_added > 0\n| EVAL refused_by = TRIM(CONCAT(CASE(n_load_not_loader > o_load_not_loader, CONCAT(\"LoadNotLoader+\", TO_STRING(n_load_not_loader - o_load_not_loader), \" \"), \"\"), CASE(n_bpf_command > o_bpf_command, CONCAT(\"BpfCommand+\", TO_STRING(n_bpf_command - o_bpf_command), \" \"), \"\"), CASE(n_map_create > o_map_create, CONCAT(\"MapCreate+\", TO_STRING(n_map_create - o_map_create), \" \"), \"\"), CASE(n_obj_get > o_obj_get, CONCAT(\"ObjGet+\", TO_STRING(n_obj_get - o_obj_get), \" \"), \"\")))\n| KEEP host.name, host.boot.id, refusals_added, refused_by, last_seen",
+  "severity": "medium",
+  "risk_score": 47,
+  "interval": "1m",
+  "from": "now-35m",
+  "to": "now",
+  "enabled": true,
+  "author": [
+    "Shirudo Elastic integration"
+  ],
+  "license": "Apache-2.0",
+  "references": [
+    "https://docs.shirudo.dev/security/tamper-counters.html"
+  ],
+  "false_positives": [
+    "Elastic Defend, Falco, Tetragon, Cilium, bcc/bpftrace and any other unsigned BPF tool: refused on every start, retried by their supervisors."
+  ],
+  "max_signals": 100,
+  "version": 1,
+  "tags": [
+    "Shirudo",
+    "Data Source: Shirudo",
+    "Domain: Endpoint",
+    "OS: Linux",
+    "Use Case: Threat Detection",
+    "Use Case: Asset Visibility",
+    "Use Case: Policy Violation"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0005",
+        "name": "Defense Evasion",
+        "reference": "https://attack.mitre.org/tactics/TA0005/"
+      },
+      "technique": [
+        {
+          "id": "T1014",
+          "name": "Rootkit",
+          "reference": "https://attack.mitre.org/techniques/T1014/"
+        }
+      ]
+    }
+  ],
+  "note": "## Triage\n- A steady cadence (the same few counters rising in every window) is almost always a **crash-looping BPF agent**: check `systemctl status ElasticEndpoint falco tetragon`, cilium and anything that ships eBPF. It cannot run on a Shirudo-enforcing host by design; remove it or ship its function as a signed upatch.\n- An irregular burst, or one that follows a login you do not recognise, is how a BPF rootkit or a tracing tool shows up: look at the host's process sessions around `last_seen`.\n- Shirudo itself stays `ok`; the refusals are the lockdown working.",
+  "language": "esql",
+  "alert_suppression": {
+    "group_by": [
+      "host.name"
+    ],
+    "duration": {
+      "value": 30,
+      "unit": "m"
+    },
+    "missing_fields_strategy": "suppress"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "KIBANA_URL": "https://<deployment>.kb.<region>.<provider>.elastic-cloud.com",
+  "ES_URL": "https://<deployment>.es.<region>.<provider>.elastic-cloud.com",
+  "API_KEY": "<base64 id:key>"
+}

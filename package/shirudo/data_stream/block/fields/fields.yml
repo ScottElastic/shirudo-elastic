@@ -1,0 +1,66 @@
+- name: shirudo.map.name
+  type: keyword
+  description: Name of the upatch map the record came from.
+- name: shirudo.upatch.name
+  type: keyword
+  description: Name of the upatch that owns the map.
+- name: shirudo.export_time
+  type: date
+  description: Wall-clock time the target built the OTLP document.
+- name: shirudo.interval.since
+  type: date
+  description: Start of the export interval the record is a delta of.
+- name: shirudo.interval.used
+  type: long
+  description: Table entries used in the interval.
+- name: shirudo.interval.overflow
+  type: long
+  description: Allocations the table refused in the interval; above zero means records were lost.
+- name: shirudo.interval.lost
+  type: long
+  description: Previous exports left unfinished.
+- name: shirudo.interval.dropped
+  type: long
+  description: Records the decoder left out to keep the snapshot under map_export.log_record_max_bytes (a burst).
+- name: shirudo.interval.peek
+  type: boolean
+  description: The snapshot was a non-draining peek.
+- name: shirudo.record.count
+  type: long
+  description: How many times the aggregated event happened in the interval.
+- name: shirudo.record.first_seen
+  type: date
+  description: First time the aggregated event was seen in the interval.
+- name: shirudo.record.last_seen
+  type: date
+  description: Last time the aggregated event was seen in the interval.
+- name: shirudo.executable.dev
+  type: long
+  description: Device number of the executing image's inode.
+- name: shirudo.executable.ino
+  type: keyword
+  description: Inode number of the executing image.
+- name: shirudo.cgroup_id
+  type: keyword
+  description: cgroup id of the task.
+- name: shirudo.deny.operation
+  type: keyword
+  description: exec, connect, sendmsg, socket, create, rename or write.
+- name: shirudo.deny.target
+  type: keyword
+  description: 'What was refused: the program, the peer address:port, or the file.'
+- name: shirudo.deny.parent
+  type: keyword
+  description: Name of the directory of a refused file operation.
+- name: shirudo.deny.sandbox_bits
+  type: long
+  description: Policy bits of the sandboxes the task was in.
+- name: shirudo.deny.sandbox_names
+  type: keyword
+  description: Names of those sandboxes (apache, php-fpm); other bits as policy-<bit>.
+- name: shirudo.deny.family
+  type: long
+  description: Socket address family of a refused network operation.
+- name: shirudo.deny.socket_type
+  type: long
+  description: Socket type of a refused socket creation.

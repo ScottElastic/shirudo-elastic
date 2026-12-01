@@ -1,0 +1,75 @@
+{
+  "id": "shirudo-integrity-refusals-rose_3",
+  "type": "security-rule",
+  "attributes": {
+    "author": [
+      "Shirudo Elastic integration"
+    ],
+    "description": "An integrity counter rose: something tried to change or read the running kernel through a path Shirudo's lockdown refuses (unsigned module, /dev/mem, kexec, MSR or PCI access, debugfs, kcore, bpf_probe_write_user...).",
+    "false_positives": [
+      "Hardware or diagnostic tools run by an operator (firmware utilities, tools that read ACPI tables or /dev/mem) can trip these counters."
+    ],
+    "from": "now-35m",
+    "interval": "1m",
+    "language": "esql",
+    "license": "Apache-2.0",
+    "name": "Shirudo \u00b7 Blocked a change to the running kernel",
+    "note": "## Triage\n- `refused_by` names the integrity counters that rose and by how many (for example `DevMem+1 ModuleSignature+2`).\n- These are refusals of operations that change or read the running kernel: unsigned modules, /dev/mem, kexec, MSR, PCI and I/O-port access, debugfs, kcore, `bpf_probe_write_user`. Nothing was changed; something on the host asked. Look at its process sessions around `last_seen` to find what.\n- A host that asks in every window is a misconfigured tool or something probing the lockdown.",
+    "query": "FROM logs-shirudo.health-*\n| WHERE @timestamp >= NOW() - 30 minutes AND shirudo.integrity.total IS NOT NULL\n| STATS older = MAX(shirudo.integrity.total) WHERE @timestamp < NOW() - 5 minutes,\n        last_seen = MAX(@timestamp),\n        o_module_signature = MAX(shirudo.integrity.module_signature) WHERE @timestamp < NOW() - 5 minutes,\n        n_module_signature = MAX(shirudo.integrity.module_signature) WHERE @timestamp >= NOW() - 5 minutes,\n        o_dev_mem = MAX(shirudo.integrity.dev_mem) WHERE @timestamp < NOW() - 5 minutes,\n        n_dev_mem = MAX(shirudo.integrity.dev_mem) WHERE @timestamp >= NOW() - 5 minutes,\n        o_efi_test = MAX(shirudo.integrity.efi_test) WHERE @timestamp < NOW() - 5 minutes,\n        n_efi_test = MAX(shirudo.integrity.efi_test) WHERE @timestamp >= NOW() - 5 minutes,\n        o_kexec_signature = MAX(shirudo.integrity.kexec_signature) WHERE @timestamp < NOW() - 5 minutes,\n        n_kexec_signature = MAX(shirudo.integrity.kexec_signature) WHERE @timestamp >= NOW() - 5 minutes,\n        o_pci_access = MAX(shirudo.integrity.pci_access) WHERE @timestamp < NOW() - 5 minutes,\n        n_pci_access = MAX(shirudo.integrity.pci_access) WHERE @timestamp >= NOW() - 5 minutes,\n        o_io_port = MAX(shirudo.integrity.io_port) WHERE @timestamp < NOW() - 5 minutes,\n        n_io_port = MAX(shirudo.integrity.io_port) WHERE @timestamp >= NOW() - 5 minutes,\n        o_msr = MAX(shirudo.integrity.msr) WHERE @timestamp < NOW() - 5 minutes,\n        n_msr = MAX(shirudo.integrity.msr) WHERE @timestamp >= NOW() - 5 minutes,\n        o_acpi_tables = MAX(shirudo.integrity.acpi_tables) WHERE @timestamp < NOW() - 5 minutes,\n        n_acpi_tables = MAX(shirudo.integrity.acpi_tables) WHERE @timestamp >= NOW() - 5 minutes,\n        o_device_tree = MAX(shirudo.integrity.device_tree) WHERE @timestamp < NOW() - 5 minutes,\n        n_device_tree = MAX(shirudo.integrity.device_tree) WHERE @timestamp >= NOW() - 5 minutes,\n        o_pcmcia_cis = MAX(shirudo.integrity.pcmcia_cis) WHERE @timestamp < NOW() - 5 minutes,\n        n_pcmcia_cis = MAX(shirudo.integrity.pcmcia_cis) WHERE @timestamp >= NOW() - 5 minutes,\n        o_tiocsserial = MAX(shirudo.integrity.tiocsserial) WHERE @timestamp < NOW() - 5 minutes,\n        n_tiocsserial = MAX(shirudo.integrity.tiocsserial) WHERE @timestamp >= NOW() - 5 minutes,\n        o_module_parameters = MAX(shirudo.integrity.module_parameters) WHERE @timestamp < NOW() - 5 minutes,\n        n_module_parameters = MAX(shirudo.integrity.module_parameters) WHERE @timestamp >= NOW() - 5 minutes,\n        o_mmiotrace = MAX(shirudo.integrity.mmiotrace) WHERE @timestamp < NOW() - 5 minutes,\n        n_mmiotrace = MAX(shirudo.integrity.mmiotrace) WHERE @timestamp >= NOW() - 5 minutes,\n        o_debugfs = MAX(shirudo.integrity.debugfs) WHERE @timestamp < NOW() - 5 minutes,\n        n_debugfs = MAX(shirudo.integrity.debugfs) WHERE @timestamp >= NOW() - 5 minutes,\n        o_xmon_write = MAX(shirudo.integrity.xmon_write) WHERE @timestamp < NOW() - 5 minutes,\n        n_xmon_write = MAX(shirudo.integrity.xmon_write) WHERE @timestamp >= NOW() - 5 minutes,\n        o_bpf_write_user = MAX(shirudo.integrity.bpf_write_user) WHERE @timestamp < NOW() - 5 minutes,\n        n_bpf_write_user = MAX(shirudo.integrity.bpf_write_user) WHERE @timestamp >= NOW() - 5 minutes,\n        o_dbg_write_kernel = MAX(shirudo.integrity.dbg_write_kernel) WHERE @timestamp < NOW() - 5 minutes,\n        n_dbg_write_kernel = MAX(shirudo.integrity.dbg_write_kernel) WHERE @timestamp >= NOW() - 5 minutes,\n        o_rtas_error_injection = MAX(shirudo.integrity.rtas_error_injection) WHERE @timestamp < NOW() - 5 minutes,\n        n_rtas_error_injection = MAX(shirudo.integrity.rtas_error_injection) WHERE @timestamp >= NOW() - 5 minutes,\n        o_xen_user_actions = MAX(shirudo.integrity.xen_user_actions) WHERE @timestamp < NOW() - 5 minutes,\n        n_xen_user_actions = MAX(shirudo.integrity.xen_user_actions) WHERE @timestamp >= NOW() - 5 minutes,\n        o_kcore = MAX(shirudo.integrity.kcore) WHERE @timestamp < NOW() - 5 minutes,\n        n_kcore = MAX(shirudo.integrity.kcore) WHERE @timestamp >= NOW() - 5 minutes,\n        o_hibernate_location = MAX(shirudo.integrity.hibernate_location) WHERE @timestamp < NOW() - 5 minutes,\n        n_hibernate_location = MAX(shirudo.integrity.hibernate_location) WHERE @timestamp >= NOW() - 5 minutes,\n        o_other = MAX(shirudo.integrity.other) WHERE @timestamp < NOW() - 5 minutes,\n        n_other = MAX(shirudo.integrity.other) WHERE @timestamp >= NOW() - 5 minutes\n  BY host.name, host.boot.id\n| WHERE older IS NOT NULL\n| EVAL refusals_added = COALESCE(n_module_signature, o_module_signature, 0) - COALESCE(o_module_signature, 0) + COALESCE(n_dev_mem, o_dev_mem, 0) - COALESCE(o_dev_mem, 0) + COALESCE(n_efi_test, o_efi_test, 0) - COALESCE(o_efi_test, 0) + COALESCE(n_kexec_signature, o_kexec_signature, 0) - COALESCE(o_kexec_signature, 0) + COALESCE(n_pci_access, o_pci_access, 0) - COALESCE(o_pci_access, 0) + COALESCE(n_io_port, o_io_port, 0) - COALESCE(o_io_port, 0) + COALESCE(n_msr, o_msr, 0) - COALESCE(o_msr, 0) + COALESCE(n_acpi_tables, o_acpi_tables, 0) - COALESCE(o_acpi_tables, 0) + COALESCE(n_device_tree, o_device_tree, 0) - COALESCE(o_device_tree, 0) + COALESCE(n_pcmcia_cis, o_pcmcia_cis, 0) - COALESCE(o_pcmcia_cis, 0) + COALESCE(n_tiocsserial, o_tiocsserial, 0) - COALESCE(o_tiocsserial, 0) + COALESCE(n_module_parameters, o_module_parameters, 0) - COALESCE(o_module_parameters, 0) + COALESCE(n_mmiotrace, o_mmiotrace, 0) - COALESCE(o_mmiotrace, 0) + COALESCE(n_debugfs, o_debugfs, 0) - COALESCE(o_debugfs, 0) + COALESCE(n_xmon_write, o_xmon_write, 0) - COALESCE(o_xmon_write, 0) + COALESCE(n_bpf_write_user, o_bpf_write_user, 0) - COALESCE(o_bpf_write_user, 0) + COALESCE(n_dbg_write_kernel, o_dbg_write_kernel, 0) - COALESCE(o_dbg_write_kernel, 0) + COALESCE(n_rtas_error_injection, o_rtas_error_injection, 0) - COALESCE(o_rtas_error_injection, 0) + COALESCE(n_xen_user_actions, o_xen_user_actions, 0) - COALESCE(o_xen_user_actions, 0) + COALESCE(n_kcore, o_kcore, 0) - COALESCE(o_kcore, 0) + COALESCE(n_hibernate_location, o_hibernate_location, 0) - COALESCE(o_hibernate_location, 0) + COALESCE(n_other, o_other, 0) - COALESCE(o_other, 0)\n| WHERE refusals_added > 0\n| EVAL refused_by = TRIM(CONCAT(CONCAT(CASE(n_module_signature > o_module_signature, CONCAT(\"ModuleSignature+\", TO_STRING(n_module_signature - o_module_signature), \" \"), \"\"), CASE(n_dev_mem > o_dev_mem, CONCAT(\"DevMem+\", TO_STRING(n_dev_mem - o_dev_mem), \" \"), \"\"), CASE(n_efi_test > o_efi_test, CONCAT(\"EfiTest+\", TO_STRING(n_efi_test - o_efi_test), \" \"), \"\"), CASE(n_kexec_signature > o_kexec_signature, CONCAT(\"KexecSignature+\", TO_STRING(n_kexec_signature - o_kexec_signature), \" \"), \"\"), CASE(n_pci_access > o_pci_access, CONCAT(\"PciAccess+\", TO_STRING(n_pci_access - o_pci_access), \" \"), \"\"), CASE(n_io_port > o_io_port, CONCAT(\"IoPort+\", TO_STRING(n_io_port - o_io_port), \" \"), \"\"), CASE(n_msr > o_msr, CONCAT(\"Msr+\", TO_STRING(n_msr - o_msr), \" \"), \"\"), CASE(n_acpi_tables > o_acpi_tables, CONCAT(\"AcpiTables+\", TO_STRING(n_acpi_tables - o_acpi_tables), \" \"), \"\"), CASE(n_device_tree > o_device_tree, CONCAT(\"DeviceTree+\", TO_STRING(n_device_tree - o_device_tree), \" \"), \"\"), CASE(n_pcmcia_cis > o_pcmcia_cis, CONCAT(\"PcmciaCis+\", TO_STRING(n_pcmcia_cis - o_pcmcia_cis), \" \"), \"\"), CASE(n_tiocsserial > o_tiocsserial, CONCAT(\"Tiocsserial+\", TO_STRING(n_tiocsserial - o_tiocsserial), \" \"), \"\"), CASE(n_module_parameters > o_module_parameters, CONCAT(\"ModuleParameters+\", TO_STRING(n_module_parameters - o_module_parameters), \" \"), \"\"), CASE(n_mmiotrace > o_mmiotrace, CONCAT(\"Mmiotrace+\", TO_STRING(n_mmiotrace - o_mmiotrace), \" \"), \"\"), CASE(n_debugfs > o_debugfs, CONCAT(\"Debugfs+\", TO_STRING(n_debugfs - o_debugfs), \" \"), \"\"), CASE(n_xmon_write > o_xmon_write, CONCAT(\"XmonWrite+\", TO_STRING(n_xmon_write - o_xmon_write), \" \"), \"\"), CASE(n_bpf_write_user > o_bpf_write_user, CONCAT(\"BpfWriteUser+\", TO_STRING(n_bpf_write_user - o_bpf_write_user), \" \"), \"\")), CONCAT(CASE(n_dbg_write_kernel > o_dbg_write_kernel, CONCAT(\"DbgWriteKernel+\", TO_STRING(n_dbg_write_kernel - o_dbg_write_kernel), \" \"), \"\"), CASE(n_rtas_error_injection > o_rtas_error_injection, CONCAT(\"RtasErrorInjection+\", TO_STRING(n_rtas_error_injection - o_rtas_error_injection), \" \"), \"\"), CASE(n_xen_user_actions > o_xen_user_actions, CONCAT(\"XenUserActions+\", TO_STRING(n_xen_user_actions - o_xen_user_actions), \" \"), \"\"), CASE(n_kcore > o_kcore, CONCAT(\"Kcore+\", TO_STRING(n_kcore - o_kcore), \" \"), \"\"), CASE(n_hibernate_location > o_hibernate_location, CONCAT(\"HibernateLocation+\", TO_STRING(n_hibernate_location - o_hibernate_location), \" \"), \"\"), CASE(n_other > o_other, CONCAT(\"Other+\", TO_STRING(n_other - o_other), \" \"), \"\"))))\n| KEEP host.name, host.boot.id, refusals_added, refused_by, last_seen",
+    "references": [
+      "https://docs.shirudo.dev/security/tamper-counters.html"
+    ],
+    "risk_score": 99,
+    "severity": "critical",
+    "tags": [
+      "Shirudo",
+      "Data Source: Shirudo",
+      "Domain: Endpoint",
+      "OS: Linux",
+      "Use Case: Threat Detection",
+      "Use Case: Defense Impairment"
+    ],
+    "threat": [
+      {
+        "framework": "MITRE ATT&CK",
+        "tactic": {
+          "id": "TA0005",
+          "name": "Defense Evasion",
+          "reference": "https://attack.mitre.org/tactics/TA0005/"
+        },
+        "technique": [
+          {
+            "id": "T1562",
+            "name": "Impair Defenses",
+            "reference": "https://attack.mitre.org/techniques/T1562/"
+          }
+        ]
+      }
+    ],
+    "type": "esql",
+    "alert_suppression": {
+      "group_by": [
+        "host.name"
+      ],
+      "duration": {
+        "value": 10,
+        "unit": "m"
+      },
+      "missing_fields_strategy": "suppress"
+    },
+    "max_signals": 100,
+    "rule_id": "shirudo-integrity-refusals-rose",
+    "related_integrations": [
+      {
+        "package": "shirudo",
+        "version": "^0.1.0"
+      }
+    ],
+    "required_fields": [],
+    "setup": "Install the **Shirudo** integration (the package that ships this rule) so the `logs-shirudo.*` data streams, mappings and ECS pipelines exist, then point your Shirudo targets at an OpenTelemetry Collector (contrib build) using the reference config in the integration's documentation. Process lineage (Session View) needs the `kernel-obs-lineage` upatch; sandbox refusals need `app-sandbox-audit`.",
+    "version": 3
+  },
+  "references": [],
+  "coreMigrationVersion": "8.8.0",
+  "typeMigrationVersion": "10.4.0"
+}

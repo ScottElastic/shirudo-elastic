@@ -1,0 +1,78 @@
+{
+  "@timestamp": "2026-12-01T14:58:10.365Z",
+  "data_stream": {
+    "dataset": "shirudo.privilege",
+    "namespace": "default",
+    "type": "logs"
+  },
+  "ecs": {
+    "version": "9.5.0"
+  },
+  "event": {
+    "action": "setuid_root",
+    "category": [
+      "process",
+      "iam"
+    ],
+    "dataset": "shirudo.privilege",
+    "end": "2026-12-01T14:58:10.365Z",
+    "ingested": "2026-12-01T14:58:13.054417518Z",
+    "kind": "event",
+    "module": "shirudo",
+    "provider": "kernel-obs",
+    "start": "2026-12-01T14:58:07.565Z",
+    "type": [
+      "change"
+    ]
+  },
+  "host": {
+    "name": "shirudo-vm-1"
+  },
+  "observer": {
+    "product": "shirudo",
+    "vendor": "shirudo-dev",
+    "version": "58d3fa7"
+  },
+  "process": {
+    "name": "su",
+    "pid": 1500,
+    "real_user": {
+      "id": "1000"
+    },
+    "user": {
+      "id": "0"
+    }
+  },
+  "service": {},
+  "shirudo": {
+    "cgroup_id": "8123",
+    "executable": {
+      "dev": 259,
+      "ino": "131120"
+    },
+    "export_time": "2026-12-01T14:58:10.565Z",
+    "interval": {
+      "lost": 0,
+      "overflow": 0,
+      "peek": false,
+      "since": "2026-12-01T14:58:05.565Z",
+      "used": 0
+    },
+    "map": {
+      "name": "priv"
+    },
+    "privilege": {
+      "aux": "0",
+      "kind": "setuid_root",
+      "subtype": 0
+    },
+    "record": {
+      "count": 1,
+      "first_seen": "2026-12-01T14:58:07.565Z",
+      "last_seen": "2026-12-01T14:58:10.365Z"
+    },
+    "upatch": {
+      "name": "kernel-obs"
+    }
+  }
+}

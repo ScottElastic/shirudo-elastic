@@ -1,0 +1,79 @@
+{
+  "id": "shirudo-table-overflow_2",
+  "type": "security-rule",
+  "attributes": {
+    "author": [
+      "Shirudo Elastic integration"
+    ],
+    "description": "A kernel-obs table refused allocations, an export was left unfinished, or the decoder had to drop records to stay under the 1 MiB record limit: records were lost, a blind spot an attacker can create on purpose by flooding distinct executables or peers.",
+    "false_positives": [
+      "A busy host that legitimately exceeds the per-snapshot limit (about 640 process records per 5 seconds)."
+    ],
+    "from": "now-7m",
+    "interval": "1m",
+    "language": "kuery",
+    "license": "Apache-2.0",
+    "name": "Shirudo \u00b7 Telemetry table overflowed",
+    "note": "## Triage\n- `shirudo.map.name` names the table that lost records; `shirudo.interval.overflow`, `lost` and `dropped` say how: refused allocations, an unfinished export, or records dropped to stay under the 1 MiB OTLP limit.\n- Records for that window are missing. An attacker can create this blind spot on purpose by flooding distinct executables or peers, so look at what the host was doing then.\n- Busy hosts: raise `map_export.log_record_max_bytes` in the signed config (at most 8 MiB).",
+    "query": "shirudo.interval.overflow > 0 or shirudo.interval.lost > 0 or shirudo.interval.dropped > 0",
+    "references": [
+      "https://docs.shirudo.dev/security/tamper-counters.html"
+    ],
+    "risk_score": 47,
+    "severity": "medium",
+    "tags": [
+      "Shirudo",
+      "Data Source: Shirudo",
+      "Domain: Endpoint",
+      "OS: Linux",
+      "Use Case: Threat Detection",
+      "Use Case: Asset Visibility"
+    ],
+    "threat": [
+      {
+        "framework": "MITRE ATT&CK",
+        "tactic": {
+          "id": "TA0005",
+          "name": "Defense Evasion",
+          "reference": "https://attack.mitre.org/tactics/TA0005/"
+        },
+        "technique": [
+          {
+            "id": "T1562",
+            "name": "Impair Defenses",
+            "reference": "https://attack.mitre.org/techniques/T1562/"
+          }
+        ]
+      }
+    ],
+    "type": "query",
+    "index": [
+      "logs-shirudo.*"
+    ],
+    "alert_suppression": {
+      "group_by": [
+        "host.name",
+        "shirudo.map.name"
+      ],
+      "duration": {
+        "value": 30,
+        "unit": "m"
+      },
+      "missing_fields_strategy": "suppress"
+    },
+    "max_signals": 100,
+    "rule_id": "shirudo-table-overflow",
+    "related_integrations": [
+      {
+        "package": "shirudo",
+        "version": "^0.1.0"
+      }
+    ],
+    "required_fields": [],
+    "setup": "Install the **Shirudo** integration (the package that ships this rule) so the `logs-shirudo.*` data streams, mappings and ECS pipelines exist, then point your Shirudo targets at an OpenTelemetry Collector (contrib build) using the reference config in the integration's documentation. Process lineage (Session View) needs the `kernel-obs-lineage` upatch; sandbox refusals need `app-sandbox-audit`.",
+    "version": 2
+  },
+  "references": [],
+  "coreMigrationVersion": "8.8.0",
+  "typeMigrationVersion": "10.4.0"
+}

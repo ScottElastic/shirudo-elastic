@@ -1,0 +1,72 @@
+{
+  "rule_id": "shi-ptrace-attach",
+  "name": "Shirudo \u00b7 Process attached to another with ptrace",
+  "description": "A process attached to another with ptrace: debuggers do this, so do credential dumpers and code injectors.",
+  "type": "query",
+  "query": "shirudo.privilege.kind : \"ptrace_attach\"",
+  "severity": "medium",
+  "risk_score": 47,
+  "interval": "1m",
+  "from": "now-7m",
+  "to": "now",
+  "enabled": true,
+  "author": [
+    "Shirudo Elastic integration"
+  ],
+  "license": "Apache-2.0",
+  "references": [
+    "https://docs.shirudo.dev/security/tamper-counters.html"
+  ],
+  "false_positives": [
+    "Debuggers and tracers (gdb, strace) used by an operator."
+  ],
+  "max_signals": 100,
+  "version": 1,
+  "tags": [
+    "Shirudo",
+    "Data Source: Shirudo",
+    "Domain: Endpoint",
+    "OS: Linux",
+    "Use Case: Threat Detection"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0005",
+        "name": "Defense Evasion",
+        "reference": "https://attack.mitre.org/tactics/TA0005/"
+      },
+      "technique": [
+        {
+          "id": "T1055",
+          "name": "Process Injection",
+          "reference": "https://attack.mitre.org/techniques/T1055/",
+          "subtechnique": [
+            {
+              "id": "T1055.008",
+              "name": "Ptrace System Calls",
+              "reference": "https://attack.mitre.org/techniques/T1055/008/"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "note": "## Triage\n- `process.name` is the tracer. Check what it attached to: processes that hold credentials (sshd, a shell with agent forwarding, a browser) matter most.\n- A debugger run by an operator at the same time is the common explanation: compare with the session in Session View.\n- A tracer that is not a debugger (curl, python, a binary from /tmp) deserves a closer look.",
+  "language": "kuery",
+  "index": [
+    "logs-shirudo.privilege-*"
+  ],
+  "alert_suppression": {
+    "group_by": [
+      "host.name",
+      "process.name"
+    ],
+    "duration": {
+      "value": 30,
+      "unit": "m"
+    },
+    "missing_fields_strategy": "suppress"
+  }
+}

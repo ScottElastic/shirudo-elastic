@@ -1,0 +1,78 @@
+{
+  "@timestamp": "2026-12-01T14:58:10.065Z",
+  "data_stream": {
+    "dataset": "shirudo.file",
+    "namespace": "default",
+    "type": "logs"
+  },
+  "ecs": {
+    "version": "9.5.0"
+  },
+  "event": {
+    "action": "open",
+    "category": [
+      "file"
+    ],
+    "dataset": "shirudo.file",
+    "end": "2026-12-01T14:58:10.065Z",
+    "ingested": "2026-12-01T14:58:13.335684360Z",
+    "kind": "event",
+    "module": "shirudo",
+    "provider": "kernel-obs",
+    "start": "2026-12-01T14:58:06.565Z",
+    "type": [
+      "access"
+    ]
+  },
+  "file": {
+    "directory": "/etc",
+    "name": "shadow",
+    "path": "/etc/shadow"
+  },
+  "host": {
+    "name": "shirudo-vm-1"
+  },
+  "observer": {
+    "product": "shirudo",
+    "vendor": "shirudo-dev",
+    "version": "58d3fa7"
+  },
+  "process": {
+    "pid": 4242,
+    "user": {
+      "id": "0"
+    }
+  },
+  "service": {},
+  "shirudo": {
+    "cgroup_id": "8123",
+    "executable": {
+      "dev": 259,
+      "ino": "131077"
+    },
+    "export_time": "2026-12-01T14:58:10.565Z",
+    "file": {
+      "fs_magic": "61267",
+      "mode": "r",
+      "rule": 1
+    },
+    "interval": {
+      "lost": 0,
+      "overflow": 0,
+      "peek": false,
+      "since": "2026-12-01T14:58:05.565Z",
+      "used": 0
+    },
+    "map": {
+      "name": "file"
+    },
+    "record": {
+      "count": 2,
+      "first_seen": "2026-12-01T14:58:06.565Z",
+      "last_seen": "2026-12-01T14:58:10.065Z"
+    },
+    "upatch": {
+      "name": "kernel-obs"
+    }
+  }
+}

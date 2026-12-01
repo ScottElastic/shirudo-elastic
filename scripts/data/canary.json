@@ -1,0 +1,4 @@
+{
+  "_comment": "Reproducers run only on hosts whose name matches one of these patterns. Never add a production host: a reproducer that works corrupts page-cache state and relaxes a sysctl.",
+  "host_patterns": ["^shi[0-9]*$", "^shirudo-lab-"]
+}

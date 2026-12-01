@@ -1,0 +1,5 @@
+- version: 0.1.0
+  changes:
+    - description: "Initial release: 11 data streams (health, process, block, exec, network, dns, privilege, file, upatch, validation, exposure) with ECS pipelines, 23 detection rules and 3 dashboards."
+      type: enhancement
+      link: https://github.com/ScottElastic/shirudo-elastic/pull/1

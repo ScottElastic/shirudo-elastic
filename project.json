@@ -1,0 +1,42 @@
+{
+  "title": "Shirudo \u00b7 Elastic Security integration",
+  "space": "shirudo",
+  "prefix": "shi",
+  "tag": "Shirudo",
+  "guide": {
+    "out": "docs/Shirudo-demo-guide.html",
+    "subtitle": "ECS ingest, Session View and block alerts for Shirudo",
+    "sources": [
+      [
+        "demo",
+        "docs/demo.md"
+      ],
+      [
+        "overview",
+        "README.md"
+      ]
+    ],
+    "quick_links": [
+      [
+        "Alerts",
+        "/app/security/alerts"
+      ],
+      [
+        "Rules",
+        "/app/security/rules"
+      ],
+      [
+        "Discover",
+        "/app/discover"
+      ],
+      [
+        "Dashboards",
+        "/app/dashboards"
+      ],
+      [
+        "Dev Tools",
+        "/app/dev_tools#/console"
+      ]
+    ]
+  }
+}

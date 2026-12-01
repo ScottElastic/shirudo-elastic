@@ -1,0 +1,54 @@
+- name: shirudo.map.name
+  type: keyword
+  description: Name of the upatch map the record came from.
+- name: shirudo.upatch.name
+  type: keyword
+  description: Name of the upatch that owns the map.
+- name: shirudo.export_time
+  type: date
+  description: Wall-clock time the target built the OTLP document.
+- name: shirudo.interval.since
+  type: date
+  description: Start of the export interval the record is a delta of.
+- name: shirudo.interval.used
+  type: long
+  description: Table entries used in the interval.
+- name: shirudo.interval.overflow
+  type: long
+  description: Allocations the table refused in the interval; above zero means records were lost.
+- name: shirudo.interval.lost
+  type: long
+  description: Previous exports left unfinished.
+- name: shirudo.interval.dropped
+  type: long
+  description: Records the decoder left out to keep the snapshot under map_export.log_record_max_bytes (a burst).
+- name: shirudo.interval.peek
+  type: boolean
+  description: The snapshot was a non-draining peek.
+- name: shirudo.record.count
+  type: long
+  description: How many times the aggregated event happened in the interval.
+- name: shirudo.record.first_seen
+  type: date
+  description: First time the aggregated event was seen in the interval.
+- name: shirudo.record.last_seen
+  type: date
+  description: Last time the aggregated event was seen in the interval.
+- name: shirudo.executable.dev
+  type: long
+  description: Device number of the executing image's inode.
+- name: shirudo.executable.ino
+  type: keyword
+  description: Inode number of the executing image.
+- name: shirudo.cgroup_id
+  type: keyword
+  description: cgroup id of the task.
+- name: shirudo.file.mode
+  type: keyword
+  description: r, w or rw.
+- name: shirudo.file.rule
+  type: long
+  description: Index of the file-watch rule that matched.
+- name: shirudo.file.fs_magic
+  type: keyword
+  description: Filesystem magic of the opened file's superblock.

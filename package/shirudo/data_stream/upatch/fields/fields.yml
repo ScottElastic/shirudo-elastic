@@ -1,0 +1,21 @@
+- name: shirudo.export_time
+  type: date
+  description: Wall-clock time the target ran the inventory (one run = one timestamp).
+- name: shirudo.inventory.schema
+  type: long
+  description: Schema of the `upatch list --json` document.
+- name: shirudo.upatch.name
+  type: keyword
+  description: Name of the upatch.
+- name: shirudo.upatch.type
+  type: keyword
+  description: load or java.
+- name: shirudo.upatch.payload_type
+  type: keyword
+  description: bpf or java payload.
+- name: shirudo.upatch.loaded
+  type: boolean
+  description: The upatch is loaded in the kernel now (archived-only entries are false).
+- name: shirudo.upatch.archived
+  type: boolean
+  description: The signed upatch is archived on the host.

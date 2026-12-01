@@ -1,0 +1,62 @@
+{
+  "rule_id": "shi-verdict-tampered",
+  "name": "Shirudo \u00b7 Host verdict is tampered or LSM is off",
+  "description": "The host's own status keepalive reports `tampered` or `lsm-off`: the measured chain no longer matches, the keyring is not sealed, or the LSM link is gone. Shirudo's enforcement may no longer hold on this host.",
+  "type": "query",
+  "query": "shirudo.health.verdict : (\"tampered\" or \"lsm-off\")",
+  "severity": "critical",
+  "risk_score": 99,
+  "interval": "1m",
+  "from": "now-6m",
+  "to": "now",
+  "enabled": true,
+  "author": [
+    "Shirudo Elastic integration"
+  ],
+  "license": "Apache-2.0",
+  "references": [
+    "https://docs.shirudo.dev/security/tamper-counters.html"
+  ],
+  "false_positives": [],
+  "max_signals": 100,
+  "version": 1,
+  "tags": [
+    "Shirudo",
+    "Data Source: Shirudo",
+    "Domain: Endpoint",
+    "OS: Linux",
+    "Use Case: Threat Detection"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0005",
+        "name": "Defense Evasion",
+        "reference": "https://attack.mitre.org/tactics/TA0005/"
+      },
+      "technique": [
+        {
+          "id": "T1562",
+          "name": "Impair Defenses",
+          "reference": "https://attack.mitre.org/techniques/T1562/"
+        }
+      ]
+    }
+  ],
+  "note": "Follow Shirudo's incident-tampered runbook: do not trust anything the host reports, verify with `shirudo attest verify` from the operator host.",
+  "language": "kuery",
+  "index": [
+    "logs-shirudo.health-*"
+  ],
+  "alert_suppression": {
+    "group_by": [
+      "host.name"
+    ],
+    "duration": {
+      "value": 15,
+      "unit": "m"
+    },
+    "missing_fields_strategy": "suppress"
+  }
+}

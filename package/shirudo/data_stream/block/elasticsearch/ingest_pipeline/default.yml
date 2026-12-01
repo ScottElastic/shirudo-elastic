@@ -1,0 +1,139 @@
+---
+description: Pipeline for Shirudo block records - maps the collector document to ECS.
+processors:
+  - set:
+      field: ecs.version
+      value: '9.5.0'
+  - set:
+      field: observer.vendor
+      value: shirudo-dev
+  - set:
+      field: observer.product
+      value: shirudo
+  - script:
+      tag: decode_block
+      description: Decode the Shirudo record into ECS and shirudo.* fields.
+      lang: painless
+      source: |
+        long num(def v) {
+          if (v == null) { return 0L; }
+          if (v instanceof Number) { return ((Number) v).longValue(); }
+          String s = v.toString();
+          int dot = s.indexOf('.');
+          return Long.parseLong(dot > 0 ? s.substring(0, dot) : s);   // the collector's JSON parser sends integers as 5461.0
+        }
+        String iso(def v) {
+          if (v == null) { return null; }
+          long ns = num(v);
+          return ns == 0L ? null : Instant.ofEpochMilli(ns / 1000000L).toString();
+        }
+        String str(def v) { return v == null ? null : v.toString(); }
+        Map mp(def v) { return v instanceof Map ? (Map) v : new HashMap(); }
+        String eid(String h, long pid, def startNs) { return h + '-' + pid + '-' + (startNs == null ? '0' : startNs.toString()); }
+        Map ensure(Map m, String k) { if (!(m.get(k) instanceof Map)) { m.put(k, new HashMap()); } return (Map) m.get(k); }
+        def r = ctx.shirudo?.record;
+        if (r == null) { throw new IllegalArgumentException('shirudo.record is missing'); }
+        Map sh = ctx.shirudo;
+        Map ev = ensure(ctx, 'event');
+        String exported = iso(sh.export_time_unix_nano);
+        if (exported != null) { sh.export_time = exported; }
+        if (sh.interval instanceof Map) {
+          Map iv = sh.interval;
+          String since = iso(iv.since_unix_nano);
+          iv.remove('since_unix_nano');
+          if (since != null) { iv.since = since; }
+        }
+
+        String first = iso(r.first_seen_unix_nano);
+        String last = iso(r.last_seen_unix_nano);
+        ctx['@timestamp'] = last != null ? last : exported;
+        if (first != null) { ev.start = first; }
+        if (last != null) { ev.end = last; }
+        Map rc = new HashMap();
+        long cnt = r.count != null ? num(r.count) : (r.exec_count != null ? num(r.exec_count) : (r.attempts != null ? num(r.attempts) : (r.answer_count != null ? num(r.answer_count) : 1L)));
+        rc.count = cnt;
+        if (first != null) { rc.first_seen = first; }
+        if (last != null) { rc.last_seen = last; }
+
+        String op = str(r.op);
+        ev.kind = 'event'; ev.provider = 'app-sandbox-audit'; ev.outcome = 'failure'; ev.action = op + '_denied'; ev.reason = 'app-sandbox policy';
+        Map pr = ensure(ctx, 'process');
+        if (r.pid != null) { pr.pid = num(r.pid); }
+        if (r.comm != null && r.comm != '') { pr.name = r.comm; }
+        if (r.ppid != null) { pr.parent = ['pid': num(r.ppid)]; }
+        if (r.uid != null) { pr.user = ['id': str(r.uid)]; }
+        Map dn = new HashMap();
+        dn.operation = op;
+        long bits = num(r.sandboxes);
+        dn.sandbox_bits = bits;
+        List names = new ArrayList();
+        for (int i = 0; i < 32; i++) {
+          if (((bits >> i) & 1L) == 1L) { names.add(i == 0 ? 'apache' : (i == 1 ? 'php-fpm' : 'policy-' + (1L << i))); }
+        }
+        dn.sandbox_names = names;
+        if (op == 'exec') {
+          ev.category = ['process']; ev.type = ['denied'];
+          String path = str(r.path);
+          if (path != null && path != '') {
+            dn.target = path;
+            Map f = new HashMap(); f.path = path;
+            int slash = path.lastIndexOf('/');
+            f.name = slash >= 0 ? path.substring(slash + 1) : path;
+            if (slash > 0) { f.directory = path.substring(0, slash); }
+            ctx.file = f;
+          }
+        } else if (op == 'connect' || op == 'sendmsg' || op == 'socket') {
+          ev.category = ['network']; ev.type = ['connection', 'denied'];
+          int fam = r.family instanceof Number ? ((Number) r.family).intValue() : 0;
+          dn.family = fam;
+          if (op == 'socket') { dn.socket_type = num(r.socket_type); dn.target = 'socket family ' + fam + ' type ' + num(r.socket_type); }
+          else {
+            Map net = new HashMap(); net.direction = 'egress';
+            if (fam == 2) { net.type = 'ipv4'; } else if (fam == 10) { net.type = 'ipv6'; }
+            ctx.network = net;
+            String addr = str(r.address);
+            Map dst = new HashMap();
+            if (addr != null && addr != '') { dst.ip = addr; ctx.related = ['ip': [addr]]; }
+            if (num(r.port) > 0) { dst.port = num(r.port); }
+            if (!dst.isEmpty()) { ctx.destination = dst; }
+            dn.target = (addr == null ? '?' : addr) + ':' + num(r.port);
+          }
+        } else {
+          ev.category = ['file']; ev.type = ['denied'];
+          String name = str(r.name); String parent = str(r.parent);
+          if (name != null && name != '') { ctx.file = ['name': name]; }
+          if (parent != null && parent != '') { dn.parent = parent; }
+          dn.target = (parent != null && parent != '' ? parent + '/' : '') + (name == null ? '' : name);
+        }
+        sh.deny = dn;
+        sh.record = rc;
+        if (r.executable instanceof Map) { sh.executable = ['dev': r.executable.dev, 'ino': str(r.executable.ino)]; }
+        if (r.cgroup_id != null) { sh.cgroup_id = str(r.cgroup_id); }
+
+        sh.remove('export_time_unix_nano');
+  - set:
+      field: observer.version
+      copy_from: service.version
+      ignore_empty_value: true
+      if: ctx.service?.version != null
+  - remove:
+      field: service.version
+      ignore_missing: true
+      if: ctx.service?.name == null
+  - set:
+      field: event.ingested
+      value: '{{_ingest.timestamp}}'
+  - remove:
+      field: shirudo.export_time_unix_nano
+      ignore_missing: true
+on_failure:
+  - set:
+      field: event.kind
+      value: pipeline_error
+  - append:
+      field: error.message
+      value: '{{{ _ingest.on_failure_message }}}'
+  - append:
+      field: tags
+      value: preserve_original_event
+      allow_duplicates: false

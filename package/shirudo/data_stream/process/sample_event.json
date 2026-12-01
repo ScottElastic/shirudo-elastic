@@ -1,0 +1,125 @@
+{
+  "@timestamp": "2026-12-01T14:53:20.565Z",
+  "data_stream": {
+    "dataset": "shirudo.process",
+    "namespace": "default",
+    "type": "logs"
+  },
+  "ecs": {
+    "version": "9.5.0"
+  },
+  "event": {
+    "action": "exec",
+    "category": [
+      "process"
+    ],
+    "dataset": "shirudo.process",
+    "ingested": "2026-12-01T14:58:11.870840476Z",
+    "kind": "event",
+    "module": "shirudo",
+    "provider": "kernel-obs-lineage",
+    "type": [
+      "start"
+    ]
+  },
+  "host": {
+    "id": "shirudo-vm-1",
+    "name": "shirudo-vm-1"
+  },
+  "observer": {
+    "product": "shirudo",
+    "vendor": "shirudo-dev",
+    "version": "58d3fa7"
+  },
+  "process": {
+    "args": [
+      "-bash"
+    ],
+    "command_line": "-bash",
+    "entity_id": "shirudo-vm-1-1201-1796136800565341952",
+    "entry_leader": {
+      "entity_id": "shirudo-vm-1-900-1796136790565341952",
+      "entry_meta": {
+        "type": "sshd"
+      },
+      "interactive": false,
+      "name": "sshd",
+      "pid": 900,
+      "same_as_process": false,
+      "start": "2026-12-01T14:53:10.565Z"
+    },
+    "executable": "/usr/bin/bash",
+    "group": {
+      "id": "1000"
+    },
+    "group_leader": {
+      "entity_id": "shirudo-vm-1-1201-1796136800565341952",
+      "name": "bash",
+      "pid": 1201,
+      "same_as_process": true,
+      "start": "2026-12-01T14:53:20.565Z"
+    },
+    "interactive": true,
+    "name": "bash",
+    "parent": {
+      "entity_id": "shirudo-vm-1-900-1796136790565341952",
+      "name": "sshd",
+      "pid": 900,
+      "start": "2026-12-01T14:53:10.565Z"
+    },
+    "pid": 1201,
+    "real_user": {
+      "id": "1000"
+    },
+    "session_leader": {
+      "entity_id": "shirudo-vm-1-1201-1796136800565341952",
+      "interactive": true,
+      "name": "bash",
+      "pid": 1201,
+      "same_as_process": true,
+      "start": "2026-12-01T14:53:20.565Z"
+    },
+    "start": "2026-12-01T14:53:20.565Z",
+    "tty": {
+      "char_device": {
+        "major": 136,
+        "minor": 0
+      }
+    },
+    "user": {
+      "id": "1000"
+    }
+  },
+  "service": {},
+  "shirudo": {
+    "cgroup_id": "8123",
+    "executable": {
+      "dev": 259,
+      "ino": "132201"
+    },
+    "export_time": "2026-12-01T14:58:10.565Z",
+    "interval": {
+      "lost": 0,
+      "overflow": 0,
+      "peek": false,
+      "since": "2026-12-01T14:58:05.565Z",
+      "used": 0
+    },
+    "map": {
+      "name": "proc"
+    },
+    "process": {
+      "args_truncated": false,
+      "group_unknown": false,
+      "session_unknown": false,
+      "tty": 142606336,
+      "walk_cut": false
+    },
+    "upatch": {
+      "name": "kernel-obs-lineage"
+    }
+  },
+  "user": {
+    "id": "1000"
+  }
+}

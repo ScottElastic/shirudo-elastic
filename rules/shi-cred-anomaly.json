@@ -1,0 +1,65 @@
+{
+  "rule_id": "shi-cred-anomaly",
+  "name": "Shirudo \u00b7 Process holds root with nothing to explain it",
+  "description": "kernel-obs saw a task gain root credentials without an exec or setuid that accounts for it: a credential anomaly, the signature of a kernel privilege-escalation exploit.",
+  "type": "query",
+  "query": "shirudo.privilege.kind : \"cred_anomaly\"",
+  "severity": "high",
+  "risk_score": 73,
+  "interval": "1m",
+  "from": "now-7m",
+  "to": "now",
+  "enabled": true,
+  "author": [
+    "Shirudo Elastic integration"
+  ],
+  "license": "Apache-2.0",
+  "references": [
+    "https://docs.shirudo.dev/security/tamper-counters.html"
+  ],
+  "false_positives": [
+    "Unusual credential handling by container runtimes or other privileged system software can look like this: review the process before dismissing."
+  ],
+  "max_signals": 100,
+  "version": 1,
+  "tags": [
+    "Shirudo",
+    "Data Source: Shirudo",
+    "Domain: Endpoint",
+    "OS: Linux",
+    "Use Case: Threat Detection"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0004",
+        "name": "Privilege Escalation",
+        "reference": "https://attack.mitre.org/tactics/TA0004/"
+      },
+      "technique": [
+        {
+          "id": "T1068",
+          "name": "Exploitation for Privilege Escalation",
+          "reference": "https://attack.mitre.org/techniques/T1068/"
+        }
+      ]
+    }
+  ],
+  "note": "## Triage\n- A task gained root credentials with no exec or setuid to account for it, the signature of a kernel privilege-escalation exploit.\n- Look at the process and the session it ran in during the minutes before, and compare the host's kernel with the *Shirudo \u2014 CVE exposure* dashboard.\n- Treat it as an incident until explained: root on this host may now belong to someone else.",
+  "language": "kuery",
+  "index": [
+    "logs-shirudo.privilege-*"
+  ],
+  "alert_suppression": {
+    "group_by": [
+      "host.name",
+      "process.name"
+    ],
+    "duration": {
+      "value": 30,
+      "unit": "m"
+    },
+    "missing_fields_strategy": "suppress"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "id": "shirudo-verdict-degraded_2",
+  "type": "security-rule",
+  "attributes": {
+    "author": [
+      "Shirudo Elastic integration"
+    ],
+    "description": "The keepalive reports `degraded`, `init-pending` or `reboot-pending`: a condition is at WARN or a config activation waits for a reboot.",
+    "false_positives": [
+      "A planned configuration change waiting for a reboot."
+    ],
+    "from": "now-6m",
+    "interval": "1m",
+    "language": "kuery",
+    "license": "Apache-2.0",
+    "name": "Shirudo \u00b7 Host verdict is degraded or pending",
+    "note": "## Triage\n- Open the host's latest keepalive: its seven conditions (LSM, keyring, chain, upatches, TPM, config, XDP) show which one is at WARN.\n- `init-pending` and `reboot-pending` mean a configuration activation is waiting for a reboot and clear by themselves afterwards.\n- Not an incident on its own; compare with *Host verdict is tampered or LSM is off* (critical).",
+    "query": "shirudo.health.verdict : (\"degraded\" or \"init-pending\" or \"reboot-pending\")",
+    "references": [
+      "https://docs.shirudo.dev/security/tamper-counters.html"
+    ],
+    "risk_score": 21,
+    "severity": "low",
+    "tags": [
+      "Shirudo",
+      "Data Source: Shirudo",
+      "Domain: Endpoint",
+      "OS: Linux",
+      "Use Case: Threat Detection",
+      "Use Case: Asset Visibility"
+    ],
+    "threat": [],
+    "type": "query",
+    "index": [
+      "logs-shirudo.health-*"
+    ],
+    "alert_suppression": {
+      "group_by": [
+        "host.name",
+        "shirudo.health.verdict"
+      ],
+      "duration": {
+        "value": 60,
+        "unit": "m"
+      },
+      "missing_fields_strategy": "suppress"
+    },
+    "max_signals": 100,
+    "rule_id": "shirudo-verdict-degraded",
+    "related_integrations": [
+      {
+        "package": "shirudo",
+        "version": "^0.1.0"
+      }
+    ],
+    "required_fields": [],
+    "setup": "Install the **Shirudo** integration (the package that ships this rule) so the `logs-shirudo.*` data streams, mappings and ECS pipelines exist, then point your Shirudo targets at an OpenTelemetry Collector (contrib build) using the reference config in the integration's documentation. Process lineage (Session View) needs the `kernel-obs-lineage` upatch; sandbox refusals need `app-sandbox-audit`.",
+    "version": 2
+  },
+  "references": [],
+  "coreMigrationVersion": "8.8.0",
+  "typeMigrationVersion": "10.4.0"
+}

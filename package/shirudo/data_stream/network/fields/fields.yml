@@ -1,0 +1,87 @@
+- name: shirudo.map.name
+  type: keyword
+  description: Name of the upatch map the record came from.
+- name: shirudo.upatch.name
+  type: keyword
+  description: Name of the upatch that owns the map.
+- name: shirudo.export_time
+  type: date
+  description: Wall-clock time the target built the OTLP document.
+- name: shirudo.interval.since
+  type: date
+  description: Start of the export interval the record is a delta of.
+- name: shirudo.interval.used
+  type: long
+  description: Table entries used in the interval.
+- name: shirudo.interval.overflow
+  type: long
+  description: Allocations the table refused in the interval; above zero means records were lost.
+- name: shirudo.interval.lost
+  type: long
+  description: Previous exports left unfinished.
+- name: shirudo.interval.dropped
+  type: long
+  description: Records the decoder left out to keep the snapshot under map_export.log_record_max_bytes (a burst).
+- name: shirudo.interval.peek
+  type: boolean
+  description: The snapshot was a non-draining peek.
+- name: shirudo.record.count
+  type: long
+  description: How many times the aggregated event happened in the interval.
+- name: shirudo.record.first_seen
+  type: date
+  description: First time the aggregated event was seen in the interval.
+- name: shirudo.record.last_seen
+  type: date
+  description: Last time the aggregated event was seen in the interval.
+- name: shirudo.executable.dev
+  type: long
+  description: Device number of the executing image's inode.
+- name: shirudo.executable.ino
+  type: keyword
+  description: Inode number of the executing image.
+- name: shirudo.cgroup_id
+  type: keyword
+  description: cgroup id of the task.
+- name: shirudo.net.role
+  type: keyword
+  description: initiator, acceptor or listener.
+- name: shirudo.net.family
+  type: keyword
+  description: 'Address family: inet, inet6 or other.'
+- name: shirudo.net.backlog
+  type: long
+  description: listen() backlog.
+- name: shirudo.net.listen_kind
+  type: keyword
+  description: listen or bind.
+- name: shirudo.socket.operation
+  type: keyword
+  description: create, bind, connect, listen, accept, sendmsg, recvmsg, setsockopt, shutdown, socketpair.
+- name: shirudo.socket.family
+  type: keyword
+  description: Socket family name.
+- name: shirudo.socket.type
+  type: keyword
+  description: Socket type name.
+- name: shirudo.socket.protocol
+  type: long
+  description: Socket protocol number.
+- name: shirudo.socket.bytes_requested
+  type: long
+  description: Bytes requested by send/receive calls (not confirmed transfers).
+- name: shirudo.socket.owner.pid
+  type: long
+  description: Pid of the socket's creator.
+- name: shirudo.socket.actor.pid
+  type: long
+  description: Pid of the caller of the operation.
+- name: shirudo.watch.matched
+  type: boolean
+  description: The destination is on the upatch's watch list.
+- name: shirudo.watch.category
+  type: keyword
+  description: What the watched destination is, e.g. cloud-metadata.
+- name: shirudo.watch.attempts
+  type: long
+  description: Attempts towards the watched destination.

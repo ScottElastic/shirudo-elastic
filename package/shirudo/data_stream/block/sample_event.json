@@ -1,0 +1,87 @@
+{
+  "@timestamp": "2026-12-01T14:58:10.165Z",
+  "data_stream": {
+    "dataset": "shirudo.block",
+    "namespace": "default",
+    "type": "logs"
+  },
+  "ecs": {
+    "version": "9.5.0"
+  },
+  "event": {
+    "action": "exec_denied",
+    "category": [
+      "process"
+    ],
+    "dataset": "shirudo.block",
+    "end": "2026-12-01T14:58:10.165Z",
+    "ingested": "2026-12-01T14:58:12.170642236Z",
+    "kind": "event",
+    "module": "shirudo",
+    "outcome": "failure",
+    "provider": "app-sandbox-audit",
+    "reason": "app-sandbox policy",
+    "start": "2026-12-01T14:58:07.565Z",
+    "type": [
+      "denied"
+    ]
+  },
+  "file": {
+    "directory": "/usr/bin",
+    "name": "id",
+    "path": "/usr/bin/id"
+  },
+  "host": {
+    "name": "shirudo-vm-1"
+  },
+  "observer": {
+    "product": "shirudo",
+    "vendor": "shirudo-dev",
+    "version": "58d3fa7"
+  },
+  "process": {
+    "name": "runner",
+    "parent": {
+      "pid": 13300
+    },
+    "pid": 13318,
+    "user": {
+      "id": "0"
+    }
+  },
+  "service": {},
+  "shirudo": {
+    "cgroup_id": "8123",
+    "deny": {
+      "operation": "exec",
+      "sandbox_bits": 4,
+      "sandbox_names": [
+        "policy-4"
+      ],
+      "target": "/usr/bin/id"
+    },
+    "executable": {
+      "dev": 259,
+      "ino": "131500"
+    },
+    "export_time": "2026-12-01T14:58:10.565Z",
+    "interval": {
+      "lost": 0,
+      "overflow": 0,
+      "peek": false,
+      "since": "2026-12-01T14:58:05.565Z",
+      "used": 0
+    },
+    "map": {
+      "name": "deny"
+    },
+    "record": {
+      "count": 1,
+      "first_seen": "2026-12-01T14:58:07.565Z",
+      "last_seen": "2026-12-01T14:58:10.165Z"
+    },
+    "upatch": {
+      "name": "app-sandbox-audit"
+    }
+  }
+}

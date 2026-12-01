@@ -1,0 +1,49 @@
+Shirudo Elastic Security integration
+
+This project is licensed under the Apache License, Version 2.0 (see LICENSE), except for the files under upatches/, which keep the terms they came with.
+
+An unofficial community project. It is not affiliated with, endorsed by or supported by Elastic, the Shirudo project, OpenAI or Cisco. "Shirudo" and "Elastic" are names of their owners.
+
+----------------------------------------------------------------------------------------------------------------------------------
+
+Derived material: upatches/
+
+The directories under upatches/ are derived from shirudo (https://github.com/shirudo-dev/shirudo), Copyright (c) 2026 Authors of shirudo, at commit
+4973f9b941016c0088b98183a5384d54ab7ba37c.
+
+  kernel-obs-lineage/                    a fork of upatches/kernel-obs with one more table (proc)
+  app-sandbox-audit/                     a fork of upatches/app-sandbox that records each refusal; its allow/deny decisions are unchanged
+  cve-2026-31431-af-alg-block/           unmodified copy of upatches/kernel-cve/sources/cve-2026-31431-crypto-algif-aead-copy-fail/mitigation/
+  cve-2026-31431-alg-splice-block/       unmodified copy of the same directory's alg-splice-block mitigation
+
+The BPF sources carry the SPDX identifier "GPL-2.0 OR BSD-2-Clause" and the upstream copyright notice; files this project added or changed in those directories carry the same
+identifier. They are redistributed here under the BSD 2-Clause option. The upstream license text follows.
+
+BSD 2-Clause License
+
+Copyright (c) 2026 Authors of shirudo
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+----------------------------------------------------------------------------------------------------------------------------------
+
+Field definitions in the Fleet package are imported at build time from the Elastic Common Schema (https://github.com/elastic/ecs), Apache License 2.0.

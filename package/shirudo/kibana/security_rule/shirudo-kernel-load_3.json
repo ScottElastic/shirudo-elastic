@@ -1,0 +1,86 @@
+{
+  "id": "shirudo-kernel-load_3",
+  "type": "security-rule",
+  "attributes": {
+    "author": [
+      "Shirudo Elastic integration"
+    ],
+    "description": "kernel-obs recorded a kernel module request, a kernel file read or a kernel data load: persistence in the kernel, or a driver the host did not have before.",
+    "false_positives": [
+      "Firmware and driver loads at boot or on device hot-plug.",
+      "Loading or replacing a Shirudo upatch reads kernel data itself (kernel_load_data); expect one hit per load on the target."
+    ],
+    "from": "now-7m",
+    "interval": "1m",
+    "language": "kuery",
+    "license": "Apache-2.0",
+    "name": "Shirudo \u00b7 Kernel module or kernel data loaded",
+    "note": "## Triage\n- `shirudo.privilege.kind` says what happened: `module_request`, `kernel_read_file` or `kernel_load_data`.\n- On a Shirudo host unsigned modules are refused (and counted by *Blocked a change to the running kernel*); a signed one still deserves an explanation if nobody installed a driver.\n- One hit per upatch load on the target is expected (`kernel_load_data`).",
+    "query": "shirudo.privilege.kind : (\"module_request\" or \"kernel_load_data\" or \"kernel_read_file\")",
+    "references": [
+      "https://docs.shirudo.dev/security/tamper-counters.html"
+    ],
+    "risk_score": 47,
+    "severity": "medium",
+    "tags": [
+      "Shirudo",
+      "Data Source: Shirudo",
+      "Domain: Endpoint",
+      "OS: Linux",
+      "Use Case: Threat Detection"
+    ],
+    "threat": [
+      {
+        "framework": "MITRE ATT&CK",
+        "tactic": {
+          "id": "TA0003",
+          "name": "Persistence",
+          "reference": "https://attack.mitre.org/tactics/TA0003/"
+        },
+        "technique": [
+          {
+            "id": "T1547",
+            "name": "Boot or Logon Autostart Execution",
+            "reference": "https://attack.mitre.org/techniques/T1547/",
+            "subtechnique": [
+              {
+                "id": "T1547.006",
+                "name": "Kernel Modules and Extensions",
+                "reference": "https://attack.mitre.org/techniques/T1547/006/"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "type": "query",
+    "index": [
+      "logs-shirudo.privilege-*"
+    ],
+    "alert_suppression": {
+      "group_by": [
+        "host.name",
+        "shirudo.privilege.kind"
+      ],
+      "duration": {
+        "value": 60,
+        "unit": "m"
+      },
+      "missing_fields_strategy": "suppress"
+    },
+    "max_signals": 100,
+    "rule_id": "shirudo-kernel-load",
+    "related_integrations": [
+      {
+        "package": "shirudo",
+        "version": "^0.1.0"
+      }
+    ],
+    "required_fields": [],
+    "setup": "Install the **Shirudo** integration (the package that ships this rule) so the `logs-shirudo.*` data streams, mappings and ECS pipelines exist, then point your Shirudo targets at an OpenTelemetry Collector (contrib build) using the reference config in the integration's documentation. Process lineage (Session View) needs the `kernel-obs-lineage` upatch; sandbox refusals need `app-sandbox-audit`.",
+    "version": 3
+  },
+  "references": [],
+  "coreMigrationVersion": "8.8.0",
+  "typeMigrationVersion": "10.4.0"
+}

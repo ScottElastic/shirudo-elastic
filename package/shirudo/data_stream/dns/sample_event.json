@@ -1,0 +1,91 @@
+{
+  "@timestamp": "2026-12-01T14:58:10.065Z",
+  "data_stream": {
+    "dataset": "shirudo.dns",
+    "namespace": "default",
+    "type": "logs"
+  },
+  "dns": {
+    "question": {
+      "domain": "evil.example.net",
+      "name": "evil.example.net",
+      "registered_domain": "example.net",
+      "subdomain": "evil",
+      "top_level_domain": "net"
+    },
+    "resolved_ip": [
+      "203.0.113.50"
+    ],
+    "type": "answer"
+  },
+  "ecs": {
+    "version": "9.5.0"
+  },
+  "event": {
+    "action": "dns_answer",
+    "category": [
+      "network"
+    ],
+    "dataset": "shirudo.dns",
+    "end": "2026-12-01T14:58:10.065Z",
+    "ingested": "2026-12-01T14:58:12.471136264Z",
+    "kind": "event",
+    "module": "shirudo",
+    "provider": "kernel-obs",
+    "start": "2026-12-01T14:58:06.565Z",
+    "type": [
+      "protocol",
+      "info"
+    ]
+  },
+  "host": {
+    "name": "shirudo-vm-1"
+  },
+  "network": {
+    "type": "ipv4"
+  },
+  "observer": {
+    "product": "shirudo",
+    "vendor": "shirudo-dev",
+    "version": "58d3fa7"
+  },
+  "related": {
+    "ip": [
+      "203.0.113.50"
+    ]
+  },
+  "service": {},
+  "shirudo": {
+    "cgroup_id": "8123",
+    "dns": {
+      "answer_count": 3,
+      "names": [
+        "evil.example.net",
+        "cdn.evil.example.net"
+      ]
+    },
+    "executable": {
+      "dev": 259,
+      "ino": "131077"
+    },
+    "export_time": "2026-12-01T14:58:10.565Z",
+    "interval": {
+      "lost": 0,
+      "overflow": 0,
+      "peek": false,
+      "since": "2026-12-01T14:58:05.565Z",
+      "used": 0
+    },
+    "map": {
+      "name": "dns"
+    },
+    "record": {
+      "count": 3,
+      "first_seen": "2026-12-01T14:58:06.565Z",
+      "last_seen": "2026-12-01T14:58:10.065Z"
+    },
+    "upatch": {
+      "name": "kernel-obs"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "rule_id": "shi-proc-imds-cmdline",
+  "name": "Shirudo \u00b7 Command line targets the cloud metadata service",
+  "description": "A process was started with the instance metadata address (169.254.169.254) in its arguments: a user or script reading instance role credentials by hand. Unlike the network watch-list rule, this one knows the full command line and the session it ran in.\n\nOpen the alert's **Session View** tab to see the whole session around this process: how the user got in (entry leader), the shell, and every command before and after.",
+  "type": "query",
+  "query": "event.action : \"exec\" and process.command_line : *169.254.169.254*",
+  "severity": "high",
+  "risk_score": 73,
+  "interval": "1m",
+  "from": "now-7m",
+  "to": "now",
+  "enabled": true,
+  "author": [
+    "Shirudo Elastic integration"
+  ],
+  "license": "Apache-2.0",
+  "references": [
+    "https://docs.shirudo.dev/security/tamper-counters.html"
+  ],
+  "false_positives": [
+    "Provisioning and bootstrap scripts that call the metadata service from the command line."
+  ],
+  "max_signals": 100,
+  "version": 1,
+  "tags": [
+    "Shirudo",
+    "Data Source: Shirudo",
+    "Domain: Endpoint",
+    "OS: Linux",
+    "Use Case: Threat Detection"
+  ],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": {
+        "id": "TA0006",
+        "name": "Credential Access",
+        "reference": "https://attack.mitre.org/tactics/TA0006/"
+      },
+      "technique": [
+        {
+          "id": "T1552",
+          "name": "Unsecured Credentials",
+          "reference": "https://attack.mitre.org/techniques/T1552/",
+          "subtechnique": [
+            {
+              "id": "T1552.005",
+              "name": "Cloud Instance Metadata API",
+              "reference": "https://attack.mitre.org/techniques/T1552/005/"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "note": "## Triage\n- `process.command_line` and the Session View show who ran it and from which login.\n- Provisioning scripts read the metadata service by hand too; an interactive session doing it is the concern.\n- Pair it with *Process contacted the cloud metadata service* for the connection itself.",
+  "language": "kuery",
+  "index": [
+    "logs-shirudo.process-*"
+  ],
+  "alert_suppression": {
+    "group_by": [
+      "host.name",
+      "process.entry_leader.entity_id"
+    ],
+    "duration": {
+      "value": 30,
+      "unit": "m"
+    },
+    "missing_fields_strategy": "suppress"
+  }
+}

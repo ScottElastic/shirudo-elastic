@@ -1,0 +1,84 @@
+- name: shirudo.exposure.run_id
+  type: keyword
+  description: Identifier of the exposure.py run; one run writes one document per host and CVE.
+- name: shirudo.exposure.verdict
+  type: keyword
+  description: shield_failing, exposed, shield_untrusted, unknown, monitored_only, impact_reduced, mitigated, mitigated_verified or not_affected. Never 'safe'.
+- name: shirudo.exposure.rank
+  type: long
+  description: 'Sort key of the verdict: lower is more urgent.'
+- name: shirudo.exposure.reason
+  type: match_only_text
+  description: One sentence saying why the verdict is what it is.
+- name: shirudo.exposure.residual_risk
+  type: match_only_text
+  description: What the verdict does not rule out.
+- name: shirudo.exposure.applicability
+  type: keyword
+  description: affected, not_affected (kernel outside the advisory's ranges) or unknown.
+- name: shirudo.exposure.applicability_basis
+  type: keyword
+  description: What the applicability rests on.
+- name: shirudo.exposure.protection
+  type: keyword
+  description: 'Strongest shield class claimed for the CVE: blocker, sandbox, detector or none.'
+- name: shirudo.exposure.protection_state
+  type: keyword
+  description: loaded, not_loaded, excluded, identity_mismatch, unhealthy or unknown.
+- name: shirudo.exposure.shields
+  type: keyword
+  description: 'Shields counted for this host: loaded and applicable.'
+- name: shirudo.exposure.shields_claimed
+  type: keyword
+  description: Every shield the catalogue lists for the CVE.
+- name: shirudo.exposure.shield_identity
+  type: keyword
+  description: payload_matched (hash pinned in the catalogue) or name_only.
+- name: shirudo.exposure.evidence
+  type: keyword
+  description: 'Latest reproducer result for this host and CVE: blocked, safe, broken, unsupported or none.'
+- name: shirudo.exposure.evidence_at
+  type: date
+  description: When that reproducer ran.
+- name: shirudo.exposure.evidence_shield_state
+  type: keyword
+  description: none or loaded during that run.
+- name: shirudo.exposure.kev
+  type: boolean
+  description: Listed in the CISA Known Exploited Vulnerabilities catalogue.
+- name: shirudo.exposure.kev_added
+  type: keyword
+  description: Calendar date (YYYY-MM-DD) CISA added it.
+- name: shirudo.exposure.kev_due
+  type: keyword
+  description: Calendar date (YYYY-MM-DD) of CISA's remediation due date.
+- name: shirudo.exposure.kev_ransomware
+  type: keyword
+  description: KEV's known ransomware campaign use.
+- name: shirudo.exposure.epss
+  type: float
+  description: EPSS exploit probability.
+- name: shirudo.exposure.epss_percentile
+  type: float
+  description: EPSS percentile.
+- name: shirudo.exposure.inventory.loaded
+  type: long
+  description: Upatches the inventory lists as loaded.
+- name: shirudo.exposure.inventory.verified
+  type: boolean
+  description: The inventory's digest equals the keepalive's set_sha256.
+- name: shirudo.exposure.inventory.age_s
+  type: long
+  description: Seconds since the inventory ran.
+- name: shirudo.exposure.health.verdict
+  type: keyword
+  description: Shirudo's own verdict from the latest keepalive.
+- name: shirudo.exposure.health.age_s
+  type: long
+  description: Seconds since that keepalive.
+- name: shirudo.exposure.trust
+  type: keyword
+  description: self_reported until the TPM quote is verified, then attested.
+- name: shirudo.exposure.advisory_fetched
+  type: date
+  description: When the NVD, KEV and EPSS data were fetched.

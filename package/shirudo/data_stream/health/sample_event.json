@@ -1,0 +1,157 @@
+{
+  "@timestamp": "2026-12-01T14:58:10.565Z",
+  "data_stream": {
+    "dataset": "shirudo.health",
+    "namespace": "default",
+    "type": "logs"
+  },
+  "ecs": {
+    "version": "9.5.0"
+  },
+  "event": {
+    "action": "keepalive",
+    "category": [
+      "host"
+    ],
+    "dataset": "shirudo.health",
+    "ingested": "2026-12-01T14:58:10.971856254Z",
+    "kind": "event",
+    "module": "shirudo",
+    "original": "{\"schema\":\"shirudo.keepalive/1\",\"boot_id\":\"82639935-1127-4dab-91b5-f818eabc7f13\",\"version_id\":\"d0d7aa800303439023907d1979d917d46a21bec21f816689c138728a28e84af9\",\"config_root\":\"6d5ed552f448a1c07e3b9d24f5a86c1e0b7d93f2c4e5a6b7180c9d2e3f4a5b6c\",\"kernel_release\":\"7.4.0-rc1-bpf-next+\",\"image_id\":null,\"image_version\":null,\"image_root\":null,\"verdict\":\"ok\",\"cond\":5461,\"flags\":0,\"tamper\":[15,0,0,0,0,1,0,0,0,0,0,8,0,0,0,0,0,1,0,0,1,0,0,0,0,0,7,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0],\"integrity\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"tree_id\":null,\"generation\":null,\"base_seq\":null,\"last_seq\":null,\"base_root\":null,\"projection_root\":null,\"mask\":null,\"set_sha256\":\"5f0c2e8b7a1d4c3f9e6b2a0d8c7f1e3b5a9d4c2e6f8b0a1d3c5e7f9b2d4a6c8e\",\"count\":1,\"not_ok\":0}",
+    "provider": "shirudo",
+    "severity": 9,
+    "type": [
+      "info"
+    ]
+  },
+  "host": {
+    "boot": {
+      "id": "82639935-1127-4dab-91b5-f818eabc7f13"
+    },
+    "name": "shirudo-vm-1",
+    "os": {
+      "kernel": "7.4.0-rc1-bpf-next+"
+    }
+  },
+  "log": {
+    "level": "info"
+  },
+  "observer": {
+    "product": "shirudo",
+    "vendor": "shirudo-dev",
+    "version": "58d3fa7"
+  },
+  "service": {
+    "name": "shirudo",
+    "version": "58d3fa7"
+  },
+  "shirudo": {
+    "config_root": "6d5ed552f448a1c07e3b9d24f5a86c1e0b7d93f2c4e5a6b7180c9d2e3f4a5b6c",
+    "export_time": "2026-12-01T14:58:10.565Z",
+    "health": {
+      "cond_raw": 5461,
+      "condition": {
+        "chain_intact": "ok",
+        "config_active": "ok",
+        "keyring_sealed": "ok",
+        "lsm_attached": "ok",
+        "tpm_measured": "ok",
+        "upatches_measured": "ok",
+        "xdp_covered": "ok"
+      },
+      "flag": {
+        "bound_late": false,
+        "integrity_unavailable": false,
+        "register_rebound": false,
+        "snapshot_unsettled": false,
+        "tamper_unavailable": false,
+        "tree_log_mismatch": false,
+        "tree_op_pending": false
+      },
+      "flags_raw": 0,
+      "verdict": "ok"
+    },
+    "integrity": {
+      "acpi_tables": 0,
+      "bpf_write_user": 0,
+      "dbg_write_kernel": 0,
+      "debugfs": 0,
+      "dev_mem": 0,
+      "device_tree": 0,
+      "efi_test": 0,
+      "hibernate_location": 0,
+      "io_port": 0,
+      "kcore": 0,
+      "kexec_signature": 0,
+      "mmiotrace": 0,
+      "module_parameters": 0,
+      "module_signature": 0,
+      "msr": 0,
+      "other": 0,
+      "pci_access": 0,
+      "pcmcia_cis": 0,
+      "rtas_error_injection": 0,
+      "tiocsserial": 0,
+      "total": 0,
+      "xen_user_actions": 0,
+      "xmon_write": 0
+    },
+    "quote": "attest=ZmFrZQ==;sig=ZmFrZQ==;ak=ZmFrZQ==",
+    "schema": "shirudo.keepalive/1",
+    "tamper": {
+      "bpf_command": 8,
+      "bpffs_mount": 0,
+      "bpffs_umount": 1,
+      "bpffs_umount_above": 0,
+      "exe_identity": 0,
+      "exec_shared": 0,
+      "exec_traced": 0,
+      "kexec": 0,
+      "keyring_write": 0,
+      "load_keyring": 0,
+      "load_keyring_kind": 0,
+      "load_not_loader": 15,
+      "load_unsigned": 0,
+      "load_unverified": 0,
+      "map_create": 1,
+      "map_fd_write": 0,
+      "map_write": 0,
+      "obj_get": 0,
+      "obj_pin": 0,
+      "perf_attach": 0,
+      "pin_entry": 0,
+      "pin_rename": 0,
+      "pin_unlink": 0,
+      "pin_xattr": 0,
+      "prog_attach": 0,
+      "prog_run": 0,
+      "seal_copy_up": 0,
+      "seal_core_dump": 0,
+      "seal_entry": 2,
+      "seal_label": 0,
+      "seal_perf": 0,
+      "seal_ptrace": 7,
+      "seal_rename": 0,
+      "seal_rlimit": 0,
+      "seal_setattr": 0,
+      "seal_signal": 0,
+      "seal_unlink": 0,
+      "seal_uprobe": 0,
+      "seal_write": 1,
+      "seal_xattr": 0,
+      "total": 35,
+      "tpm_extend": 0,
+      "tpm_write": 0,
+      "xattr_handle": 0
+    },
+    "upatches": {
+      "count": 1,
+      "not_ok": 0,
+      "set_sha256": "5f0c2e8b7a1d4c3f9e6b2a0d8c7f1e3b5a9d4c2e6f8b0a1d3c5e7f9b2d4a6c8e"
+    },
+    "version_id": "d0d7aa800303439023907d1979d917d46a21bec21f816689c138728a28e84af9"
+  },
+  "tags": [
+    "preserve_original_event"
+  ]
+}

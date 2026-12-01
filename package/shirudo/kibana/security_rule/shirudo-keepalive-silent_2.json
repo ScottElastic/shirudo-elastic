@@ -1,0 +1,75 @@
+{
+  "id": "shirudo-keepalive-silent_2",
+  "type": "security-rule",
+  "attributes": {
+    "author": [
+      "Shirudo Elastic integration"
+    ],
+    "description": "A host that reported in the last day sent no keepalive for 10 minutes: it is down, its timer or network path is broken, or an attacker with root stopped the export. A rule cannot match an event that never arrives, so this compares the last keepalive of every known host with the clock. Keepalives wait up to 30 s for the config lock during a tree sync; size the threshold to your syncs.",
+    "false_positives": [
+      "Planned reboots and maintenance. A collector restart silences every host for its duration."
+    ],
+    "from": "now-1d",
+    "interval": "5m",
+    "language": "esql",
+    "license": "Apache-2.0",
+    "name": "Shirudo \u00b7 Host stopped sending Shirudo keepalives",
+    "note": "## Triage\n- Check the host first: is it up, is Shirudo's export timer running, can it reach the collector (TLS 1.3 with a post-quantum key exchange), and is the collector up?\n- One silent host among healthy ones may have been stopped on purpose: telemetry is the target's own account and root can stop it.\n- The whole fleet going silent at once points at the collector or the network.",
+    "query": "FROM logs-shirudo.health-*\n| WHERE @timestamp > NOW() - 1 day\n| STATS last_seen = MAX(@timestamp) BY host.name\n| WHERE last_seen < NOW() - 10 minutes\n| KEEP host.name, last_seen",
+    "references": [
+      "https://docs.shirudo.dev/security/tamper-counters.html"
+    ],
+    "risk_score": 47,
+    "severity": "medium",
+    "tags": [
+      "Shirudo",
+      "Data Source: Shirudo",
+      "Domain: Endpoint",
+      "OS: Linux",
+      "Use Case: Threat Detection",
+      "Use Case: Asset Visibility"
+    ],
+    "threat": [
+      {
+        "framework": "MITRE ATT&CK",
+        "tactic": {
+          "id": "TA0005",
+          "name": "Defense Evasion",
+          "reference": "https://attack.mitre.org/tactics/TA0005/"
+        },
+        "technique": [
+          {
+            "id": "T1562",
+            "name": "Impair Defenses",
+            "reference": "https://attack.mitre.org/techniques/T1562/"
+          }
+        ]
+      }
+    ],
+    "type": "esql",
+    "alert_suppression": {
+      "group_by": [
+        "host.name"
+      ],
+      "duration": {
+        "value": 60,
+        "unit": "m"
+      },
+      "missing_fields_strategy": "suppress"
+    },
+    "max_signals": 100,
+    "rule_id": "shirudo-keepalive-silent",
+    "related_integrations": [
+      {
+        "package": "shirudo",
+        "version": "^0.1.0"
+      }
+    ],
+    "required_fields": [],
+    "setup": "Install the **Shirudo** integration (the package that ships this rule) so the `logs-shirudo.*` data streams, mappings and ECS pipelines exist, then point your Shirudo targets at an OpenTelemetry Collector (contrib build) using the reference config in the integration's documentation. Process lineage (Session View) needs the `kernel-obs-lineage` upatch; sandbox refusals need `app-sandbox-audit`.",
+    "version": 2
+  },
+  "references": [],
+  "coreMigrationVersion": "8.8.0",
+  "typeMigrationVersion": "10.4.0"
+}

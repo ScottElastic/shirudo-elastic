@@ -1,0 +1,50 @@
+{
+  "rule_id": "shi-verdict-degraded",
+  "name": "Shirudo \u00b7 Host verdict is degraded or pending",
+  "description": "The keepalive reports `degraded`, `init-pending` or `reboot-pending`: a condition is at WARN or a config activation waits for a reboot.",
+  "type": "query",
+  "query": "shirudo.health.verdict : (\"degraded\" or \"init-pending\" or \"reboot-pending\")",
+  "severity": "low",
+  "risk_score": 21,
+  "interval": "1m",
+  "from": "now-6m",
+  "to": "now",
+  "enabled": true,
+  "author": [
+    "Shirudo Elastic integration"
+  ],
+  "license": "Apache-2.0",
+  "references": [
+    "https://docs.shirudo.dev/security/tamper-counters.html"
+  ],
+  "false_positives": [
+    "A planned configuration change waiting for a reboot."
+  ],
+  "max_signals": 100,
+  "version": 1,
+  "tags": [
+    "Shirudo",
+    "Data Source: Shirudo",
+    "Domain: Endpoint",
+    "OS: Linux",
+    "Use Case: Threat Detection",
+    "Use Case: Asset Visibility"
+  ],
+  "threat": [],
+  "note": "## Triage\n- Open the host's latest keepalive: its seven conditions (LSM, keyring, chain, upatches, TPM, config, XDP) show which one is at WARN.\n- `init-pending` and `reboot-pending` mean a configuration activation is waiting for a reboot and clear by themselves afterwards.\n- Not an incident on its own; compare with *Host verdict is tampered or LSM is off* (critical).",
+  "language": "kuery",
+  "index": [
+    "logs-shirudo.health-*"
+  ],
+  "alert_suppression": {
+    "group_by": [
+      "host.name",
+      "shirudo.health.verdict"
+    ],
+    "duration": {
+      "value": 60,
+      "unit": "m"
+    },
+    "missing_fields_strategy": "suppress"
+  }
+}

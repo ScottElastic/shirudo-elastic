@@ -1,0 +1,85 @@
+{
+  "id": "shirudo-imds-access_2",
+  "type": "security-rule",
+  "attributes": {
+    "author": [
+      "Shirudo Elastic integration"
+    ],
+    "description": "kernel-obs recorded a process reaching the instance metadata address (169.254.169.254 / fd00:ec2::254). On a host that does not expect it this is the first step of credential theft from the instance role.",
+    "false_positives": [
+      "Cloud agents, SDKs and instance bootstrap tooling read the metadata service by design."
+    ],
+    "from": "now-7m",
+    "interval": "1m",
+    "language": "kuery",
+    "license": "Apache-2.0",
+    "name": "Shirudo \u00b7 Process contacted the cloud metadata service",
+    "note": "## Triage\n- `process.name`, the pid and `destination.ip` say who. Look the same pid up in `logs-shirudo.process-*` (Session View) for its command line and session.\n- Cloud agents and SDKs read the metadata service at start-up; an interactive shell or a web application worker doing it is the concern.\n- Work out what the instance role can reach, and rotate its credentials if the access was not expected.",
+    "query": "event.action : \"watchlist_connect\" and shirudo.watch.category : \"cloud-metadata\"",
+    "references": [
+      "https://docs.shirudo.dev/security/tamper-counters.html"
+    ],
+    "risk_score": 47,
+    "severity": "medium",
+    "tags": [
+      "Shirudo",
+      "Data Source: Shirudo",
+      "Domain: Endpoint",
+      "OS: Linux",
+      "Use Case: Threat Detection"
+    ],
+    "threat": [
+      {
+        "framework": "MITRE ATT&CK",
+        "tactic": {
+          "id": "TA0006",
+          "name": "Credential Access",
+          "reference": "https://attack.mitre.org/tactics/TA0006/"
+        },
+        "technique": [
+          {
+            "id": "T1552",
+            "name": "Unsecured Credentials",
+            "reference": "https://attack.mitre.org/techniques/T1552/",
+            "subtechnique": [
+              {
+                "id": "T1552.005",
+                "name": "Cloud Instance Metadata API",
+                "reference": "https://attack.mitre.org/techniques/T1552/005/"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "type": "query",
+    "index": [
+      "logs-shirudo.network-*"
+    ],
+    "alert_suppression": {
+      "group_by": [
+        "host.name",
+        "process.pid"
+      ],
+      "duration": {
+        "value": 30,
+        "unit": "m"
+      },
+      "missing_fields_strategy": "suppress"
+    },
+    "max_signals": 100,
+    "rule_id": "shirudo-imds-access",
+    "related_integrations": [
+      {
+        "package": "shirudo",
+        "version": "^0.1.0"
+      }
+    ],
+    "required_fields": [],
+    "setup": "Install the **Shirudo** integration (the package that ships this rule) so the `logs-shirudo.*` data streams, mappings and ECS pipelines exist, then point your Shirudo targets at an OpenTelemetry Collector (contrib build) using the reference config in the integration's documentation. Process lineage (Session View) needs the `kernel-obs-lineage` upatch; sandbox refusals need `app-sandbox-audit`.",
+    "version": 2
+  },
+  "references": [],
+  "coreMigrationVersion": "8.8.0",
+  "typeMigrationVersion": "10.4.0"
+}

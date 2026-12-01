@@ -1,0 +1,175 @@
+---
+description: Pipeline for Shirudo process records - maps the collector document to ECS.
+processors:
+  - set:
+      field: ecs.version
+      value: '9.5.0'
+  - set:
+      field: observer.vendor
+      value: shirudo-dev
+  - set:
+      field: observer.product
+      value: shirudo
+  - script:
+      tag: decode_process
+      description: Decode the Shirudo record into ECS and shirudo.* fields.
+      lang: painless
+      source: |
+        long num(def v) {
+          if (v == null) { return 0L; }
+          if (v instanceof Number) { return ((Number) v).longValue(); }
+          String s = v.toString();
+          int dot = s.indexOf('.');
+          return Long.parseLong(dot > 0 ? s.substring(0, dot) : s);   // the collector's JSON parser sends integers as 5461.0
+        }
+        String iso(def v) {
+          if (v == null) { return null; }
+          long ns = num(v);
+          return ns == 0L ? null : Instant.ofEpochMilli(ns / 1000000L).toString();
+        }
+        String str(def v) { return v == null ? null : v.toString(); }
+        Map mp(def v) { return v instanceof Map ? (Map) v : new HashMap(); }
+        String eid(String h, long pid, def startNs) { return h + '-' + pid + '-' + (startNs == null ? '0' : startNs.toString()); }
+        Map ensure(Map m, String k) { if (!(m.get(k) instanceof Map)) { m.put(k, new HashMap()); } return (Map) m.get(k); }
+        def r = ctx.shirudo?.record;
+        if (r == null) { throw new IllegalArgumentException('shirudo.record is missing'); }
+        Map sh = ctx.shirudo;
+        Map ev = ensure(ctx, 'event');
+        String exported = iso(sh.export_time_unix_nano);
+        if (exported != null) { sh.export_time = exported; }
+        if (sh.interval instanceof Map) {
+          Map iv = sh.interval;
+          String since = iso(iv.since_unix_nano);
+          iv.remove('since_unix_nano');
+          if (since != null) { iv.since = since; }
+        }
+
+        String host = ctx.host?.name;
+        String ts = iso(r.time_unix_nano);
+        if (ts != null) { ctx['@timestamp'] = ts; } else if (exported != null) { ctx['@timestamp'] = exported; }
+        boolean isExec = str(r.kind) == 'exec';
+        ev.kind = 'event'; ev.category = ['process']; ev.provider = 'kernel-obs-lineage';
+        ev.action = isExec ? 'exec' : 'end';
+        ev.type = isExec ? ['start'] : ['end'];
+        Map hostm = ensure(ctx, 'host');
+        if (hostm.id == null && host != null) { hostm.id = host; }
+        long pid = num(r.pid);
+        long tty = num(r.tty);
+        long uid = num(r.uid); long euid = num(r.euid); long gid = num(r.gid);
+        String startIso = iso(r.start_unix_nano);
+        Map pr = ensure(ctx, 'process');
+        pr.pid = pid;
+        pr.entity_id = eid(host, pid, r.start_unix_nano);
+        if (startIso != null) { pr.start = startIso; }
+        String comm = str(r.comm);
+        if (comm != null && comm != '') { pr.name = comm; }
+        // systemd starts helpers with fexecve, so the kernel names the thread after the fd: "9". The program is the executable's basename.
+        if (comm != null && comm != '') {
+          boolean allDigits = true;
+          for (int i = 0; i < comm.length(); i++) { if (!Character.isDigit(comm.charAt(i))) { allDigits = false; break; } }
+          String exe0 = str(r.file);
+          if (allDigits && exe0 != null && exe0.startsWith('/') && !exe0.startsWith('/proc/')) { pr.name = exe0.substring(exe0.lastIndexOf('/') + 1); }
+        }
+        pr.user = ['id': str(euid)]; pr.real_user = ['id': str(uid)]; pr.group = ['id': str(gid)];
+        ctx.user = ['id': str(euid)];
+        if (isExec) {
+          String file = str(r.file);
+          if (file != null && file != '') { pr.executable = file; }
+          String raw = str(r.args);
+          if (raw != null && raw != '') {
+            List args = new ArrayList();
+            String sep = String.valueOf((char) 31);   // US separates argv elements (see obs_proc.bpf.c)
+            for (String a : raw.splitOnToken(sep)) { if (a != '') { args.add(a); } }
+            if (!args.isEmpty()) { pr.args = args; pr.command_line = String.join(' ', args); }
+            // systemd starts its helpers with fexecve: comm is the fd number and the file /proc/self/fd/N. The program is argv[0].
+            if (file != null && file.startsWith('/proc/self/fd/') && !args.isEmpty() && ((String) args.get(0)).startsWith('/')) {
+              String a0 = (String) args.get(0);
+              pr.executable = a0;
+              pr.name = a0.substring(a0.lastIndexOf('/') + 1);
+            }
+          }
+          pr.interactive = tty != 0L;
+          if (tty != 0L) { pr.tty = ['char_device': ['major': tty >>> 20, 'minor': tty & 0xfffffL]]; }
+        } else {
+          if (ts != null) { pr.end = ts; }
+          long ec = num(r.exit_code);
+          long sig = ec & 0x7fL;
+          pr.exit_code = sig == 0L ? ((ec >> 8) & 0xffL) : 128L + sig;
+        }
+        Map par = mp(r.parent);
+        if (par.pid != null && num(par.pid) > 0L) {
+          Map pp = new HashMap();
+          pp.pid = num(par.pid);
+          pp.entity_id = eid(host, num(par.pid), par.start_unix_nano);
+          if (iso(par.start_unix_nano) != null) { pp.start = iso(par.start_unix_nano); }
+          if (par.comm != null && par.comm != '') { pp.name = par.comm; }
+          pr.parent = pp;
+        }
+        // a leader that is the process itself (or one we could not find) is reported as the process: same_as_process
+        Map ses = mp(r.session);
+        boolean sesSelf = r.session_unknown == true || num(ses.pid) == 0L || (num(ses.pid) == pid && str(ses.start_unix_nano) == str(r.start_unix_nano));
+        Map sl = new HashMap();
+        sl.same_as_process = sesSelf;
+        sl.pid = sesSelf ? pid : num(ses.pid);
+        sl.entity_id = sesSelf ? pr.entity_id : eid(host, num(ses.pid), ses.start_unix_nano);
+        if (sesSelf) { if (startIso != null) { sl.start = startIso; } if (comm != null && comm != '') { sl.name = comm; } sl.interactive = tty != 0L; }
+        else { if (iso(ses.start_unix_nano) != null) { sl.start = iso(ses.start_unix_nano); } if (ses.comm != null && ses.comm != '') { sl.name = ses.comm; } }
+        pr.session_leader = sl;
+        Map ent = mp(r.entry);
+        boolean entSelf = num(ent.pid) == 0L || (num(ent.pid) == pid && str(ent.start_unix_nano) == str(r.start_unix_nano));
+        Map el = new HashMap();
+        el.same_as_process = entSelf;
+        el.pid = entSelf ? pid : num(ent.pid);
+        el.entity_id = entSelf ? pr.entity_id : eid(host, num(ent.pid), ent.start_unix_nano);
+        if (entSelf) { if (startIso != null) { el.start = startIso; } if (comm != null && comm != '') { el.name = comm; } }
+        else { if (iso(ent.start_unix_nano) != null) { el.start = iso(ent.start_unix_nano); } if (ent.comm != null && ent.comm != '') { el.name = ent.comm; } }
+        String et = str(ent.type);
+        el.entry_meta = ['type': (et == null || et == 'unknown') ? 'init' : et];
+        el.interactive = tty != 0L && entSelf;
+        pr.entry_leader = el;
+        Map gl = new HashMap();
+        boolean grpSelf = r.group_unknown == true || num(r.group?.pid) == 0L || num(mp(r.group).pid) == pid;
+        gl.same_as_process = true;
+        gl.pid = pid; gl.entity_id = pr.entity_id;
+        if (startIso != null) { gl.start = startIso; }
+        if (comm != null && comm != '') { gl.name = comm; }
+        if (!grpSelf) { Map g = mp(r.group); gl.same_as_process = false; gl.pid = num(g.pid); gl.entity_id = eid(host, num(g.pid), g.start_unix_nano); if (iso(g.start_unix_nano) != null) { gl.start = iso(g.start_unix_nano); } gl.remove('name'); }
+        pr.group_leader = gl;
+        Map fl = new HashMap();
+        fl.session_unknown = r.session_unknown == true;
+        fl.group_unknown = r.group_unknown == true;
+        fl.args_truncated = r.args_truncated == true;
+        fl.walk_cut = r.walk_cut == true;
+        sh.process = fl;
+        sh.process.tty = tty;
+        if (r.executable instanceof Map) { sh.executable = ['dev': r.executable.dev, 'ino': str(r.executable.ino)]; }
+        if (r.cgroup_id != null) { sh.cgroup_id = str(r.cgroup_id); }
+
+        sh.remove('record');
+        sh.remove('export_time_unix_nano');
+  - set:
+      field: observer.version
+      copy_from: service.version
+      ignore_empty_value: true
+      if: ctx.service?.version != null
+  - remove:
+      field: service.version
+      ignore_missing: true
+      if: ctx.service?.name == null
+  - set:
+      field: event.ingested
+      value: '{{_ingest.timestamp}}'
+  - remove:
+      field: shirudo.export_time_unix_nano
+      ignore_missing: true
+on_failure:
+  - set:
+      field: event.kind
+      value: pipeline_error
+  - append:
+      field: error.message
+      value: '{{{ _ingest.on_failure_message }}}'
+  - append:
+      field: tags
+      value: preserve_original_event
+      allow_duplicates: false

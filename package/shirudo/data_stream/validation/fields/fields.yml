@@ -1,0 +1,36 @@
+- name: shirudo.validation.run_id
+  type: keyword
+  description: Identifier of the validation run (all CVEs of one invocation share it).
+- name: shirudo.validation.tool
+  type: keyword
+  description: Reproducer or probe that ran.
+- name: shirudo.validation.result
+  type: keyword
+  description: BROKEN (exploit worked), SAFE (kernel fixed or neutralised), BLOCKED (Shirudo refused it), UNSUPPORTED or ERROR.
+- name: shirudo.validation.expected
+  type: keyword
+  description: What the run expected, given the shields loaded at the time.
+- name: shirudo.validation.met_expectation
+  type: boolean
+  description: The result equals the expectation.
+- name: shirudo.validation.shield_state
+  type: keyword
+  description: 'none or loaded: whether a blocker for the CVE was loaded during the run.'
+- name: shirudo.validation.shields_loaded
+  type: keyword
+  description: Names of the upatches loaded during the run.
+- name: shirudo.validation.set_sha256
+  type: keyword
+  description: Digest of the loaded upatch set during the run (matches the keepalive's).
+- name: shirudo.validation.canary
+  type: boolean
+  description: The host is on the canary allowlist (reproducers never run elsewhere).
+- name: shirudo.validation.duration_ms
+  type: long
+  description: How long the run took.
+- name: shirudo.validation.restored
+  type: boolean
+  description: Any setting the reproducer changed (sysctl) was put back.
+- name: shirudo.validation.output
+  type: match_only_text
+  description: Last lines the reproducer printed.
